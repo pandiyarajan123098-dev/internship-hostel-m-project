@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #F6F8FC;
+    color: #0F172A;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+  }
+}
+
+@layer components {
+  .hf-card {
+    @apply bg-hf-card border border-hf-border rounded-card shadow-card;
+  }
+  .hf-input {
+    @apply h-[42px] rounded-ctrl border border-hf-border bg-white px-3 text-[13.5px] text-hf-text placeholder:text-hf-muted outline-none transition-colors focus:border-hf-primary;
+  }
+  .hf-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 h-[42px] px-4 rounded-ctrl bg-hf-primary hover:bg-hf-primaryHover text-white text-[13.5px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap;
+  }
+  .hf-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 h-[42px] px-4 rounded-ctrl bg-white hover:bg-hf-bg border border-hf-border text-hf-text text-[13.5px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap;
+  }
+  .hf-table-th {
+    @apply text-left text-[12px] font-semibold text-hf-secondary bg-[#F8FAFC] border-b border-hf-border px-3 py-3 whitespace-nowrap;
+  }
+  .hf-table-td {
+    @apply px-3 py-3 text-[13.5px] text-hf-text align-middle;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+  .hf-card {
+    box-shadow: none !important;
+    border-color: #CBD5E1 !important;
+    break-inside: avoid;
+  }
+}
