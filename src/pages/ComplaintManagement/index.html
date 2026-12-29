@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSpark – Complaint Management Module</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       ROLE LOGIN VIEW (Admin / Warden / Student -> Complaint Module)
+       ===================================================================== -->
+  <section id="loginView" class="login-page" aria-label="Role Login">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="15" x2="12.01" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>CodeSpark</h1>
+          <span>Hostel Complaint Management Module</span>
+        </div>
+      </div>
+
+      <div class="login-head">
+        <h2>Sign in</h2>
+        <p>Select your role to open the Complaint Management page.</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="role-selector" role="radiogroup" aria-label="Select Login Role">
+          <label class="role-card active" data-role-card="admin">
+            <input type="radio" name="role" value="admin" checked />
+            <strong>Admin</strong>
+            <span>Manage All</span>
+          </label>
+          <label class="role-card" data-role-card="warden">
+            <input type="radio" name="role" value="warden" />
+            <strong>Warden</strong>
+            <span>Manage All</span>
+          </label>
+          <label class="role-card" data-role-card="student">
+            <input type="radio" name="role" value="student" />
+            <strong>Student</strong>
+            <span>Submit &amp; View</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="loginEmail">Email / User ID</label>
+          <input type="text" id="loginEmail" class="form-control" value="admin@codespark.edu" required />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" value="demo1234" required />
+        </div>
+
+        <div id="loginError" class="form-error" role="alert" hidden></div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">
+          Sign In to Complaints
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       COMPLAINT MANAGEMENT MODULE SHELL (Standalone Frontend Integration)
+       Only the Complaint Module is implemented here — no other modules.
+       ===================================================================== -->
+  <div id="appShell" class="app-shell" hidden>
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" hidden></div>
+
+    <!-- Dark Navy-Blue Sidebar (Complaints Module Only) -->
+    <aside id="sidebar" class="sidebar" aria-label="Complaint Module Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-row">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="15" x2="12.01" y2="15"></line>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="sidebar-brand-title">CodeSpark</span>
+            <span class="sidebar-brand-sub">Complaint Module</span>
+          </div>
+        </div>
+        <button id="sidebarCloseBtn" class="icon-btn sidebar-close" type="button" aria-label="Close sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-menu-label">COMPLAINT MODULE</div>
+      <nav id="sidebarNav" class="sidebar-nav" aria-label="Complaints"></nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <span id="sidebarAvatar" class="sidebar-avatar">A</span>
+          <div class="sidebar-user-info">
+            <strong id="sidebarUserName">Dr. Ramesh Nair</strong>
+            <span id="sidebarUserRole">Admin</span>
+          </div>
+        </div>
+        <button id="sidebarLogoutBtn" class="btn-sidebar-logout" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span class="logout-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Clean White Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="icon-btn menu-toggle" type="button" aria-label="Toggle sidebar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Notifications Bell (Workflow Diagram #11) -->
+          <div class="notif-wrapper">
+            <button id="notifToggleBtn" class="icon-btn notif-btn" type="button" aria-label="Notifications" aria-expanded="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span id="notifBadge" class="notif-badge" hidden>0</span>
+            </button>
+
+            <div id="notifPanel" class="dropdown-panel notif-panel" hidden>
+              <div class="dropdown-header">
+                <strong>Complaint Notifications</strong>
+                <button type="button" id="markAllReadBtn" class="link-btn">Mark all read</button>
+              </div>
+              <div id="notifList" class="notif-list"></div>
+            </div>
+          </div>
+
+          <span class="topbar-divider" aria-hidden="true"></span>
+
+          <!-- Active Profile Chip -->
+          <div class="profile-wrapper">
+            <button id="profileMenuBtn" class="profile-btn" type="button" aria-expanded="false">
+              <span id="topbarAvatar" class="topbar-avatar">A</span>
+              <span id="topbarRoleName" class="topbar-role-name">Admin</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="profileDropdown" class="dropdown-panel profile-dropdown" hidden>
+              <div class="profile-dropdown-head">
+                <strong id="dropdownUserName">Dr. Ramesh Nair</strong>
+                <span id="dropdownUserEmail">admin@codespark.edu</span>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div id="profileMetaList" class="profile-meta-list"></div>
+              <div class="dropdown-divider"></div>
+              <button type="button" id="resetDemoBtn" class="dropdown-item">
+                Reset Sample Data
+              </button>
+              <button type="button" id="topbarLogoutBtn" class="dropdown-item danger">
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Role-Based Complaint Page -->
+      <main id="contentArea" class="content-area" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DIALOG (View Complaint Details / Respond to Complaint)
+       ===================================================================== -->
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <span id="modalEyebrow" class="modal-eyebrow">COMPLAINT DETAILS</span>
+          <h2 id="modalTitle">Complaint #CMP-1001</h2>
+        </div>
+        <button id="modalCloseBtn" class="icon-btn" type="button" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
