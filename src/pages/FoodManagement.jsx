@@ -10,6 +10,8 @@ import FoodItemsCard from '../components/FoodItemsCard';
 import MealSchedule from '../components/MealSchedule';
 import RoleLogin from '../components/RoleLogin';
 import StudentFoodDashboard from '../components/StudentFoodDashboard';
+import FeeManagement from './FeeManagement';
+import FinancialReports from './FinancialReports';
 import {
   DailyMenuModal,
   WeeklyPlannerModal,
@@ -464,9 +466,19 @@ export default function FoodManagement() {
       ? canManageFood
         ? 'Manage daily and weekly hostel meals.'
         : 'Check your hostel meals for today.'
+      : activeNav === 'fee-management'
+      ? currentUser.role === 'STUDENT'
+        ? 'View your personal hostel fees, payment history, and receipts.'
+        : currentUser.role === 'MANAGER'
+        ? 'Assigned hostel operational fee status and due dates.'
+        : 'Hostel fee ledger, structures, payments, and printable receipts.'
+      : activeNav === 'financial-reports'
+      ? 'Overview and breakdown of hostel collections, expenses, and net income.'
       : 'CodeSpark Smart Hostel Management System';
 
   const isFoodPage = activeNav === 'food-management';
+  const isFeePage = activeNav === 'fee-management';
+  const isReportsPage = activeNav === 'financial-reports';
 
   return (
     <div className="ta-shell">
@@ -497,7 +509,11 @@ export default function FoodManagement() {
 
         <main className="ta-content ta-scrollbar">
           <div className="container-fluid px-0" style={{ maxWidth: '1440px' }}>
-            {!isFoodPage ? (
+            {isFeePage ? (
+              <FeeManagement userRole={currentUser.role} onNotify={showToast} />
+            ) : isReportsPage ? (
+              <FinancialReports userRole={currentUser.role} onNotify={showToast} />
+            ) : !isFoodPage ? (
               <div className="ta-card text-center py-5">
                 <h2 className="h5 fw-semibold text-dark mb-2">{headerTitle}</h2>
                 <p className="text-muted small mb-4">
