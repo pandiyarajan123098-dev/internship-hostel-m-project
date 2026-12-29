@@ -39,7 +39,7 @@ export default function KpiCard({
   }[metaTone];
 
   return (
-    <div className="hf-card p-[18px] flex flex-col justify-between min-w-0">
+    <div className="hf-card p-5 h-full flex flex-col justify-between min-w-0">
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0">
           <div className="text-[13px] font-medium text-hf-secondary truncate">{label}</div>

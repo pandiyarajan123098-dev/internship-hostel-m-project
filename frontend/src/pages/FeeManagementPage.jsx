@@ -170,7 +170,7 @@ export default function FeeManagementPage({
           />
         </section>
 
-        <section className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_336px] gap-4 items-start">
+        <section className="grid grid-cols-1 min-[1440px]:grid-cols-[minmax(0,1fr)_308px] 2xl:grid-cols-[minmax(0,1fr)_328px] gap-4 items-start">
           <div className="space-y-4">
             <div className="hf-card p-5">
               <h2 className="text-[16px] font-semibold text-hf-text mb-3">
@@ -331,15 +331,15 @@ export default function FeeManagementPage({
       />
 
       {/* Filter Toolbar matching Reference Screenshot 2 */}
-      <section className="flex flex-wrap items-center justify-between gap-2.5 no-print">
-        <div className="flex flex-wrap items-center gap-2">
+      <section className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 no-print">
+        <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 min-w-0 flex-1">
           <select
             value={periodCode}
             onChange={(e) => {
               setPeriodCode(e.target.value);
               setPage(1);
             }}
-            className="hf-input"
+            className="hf-input !h-[40px] !px-2.5 !text-[12.5px] min-w-0 xl:flex-1 max-w-[185px]"
           >
             {meta.billingPeriods.map((p) => (
               <option key={p.code} value={p.code}>
@@ -353,7 +353,7 @@ export default function FeeManagementPage({
               setHostelId(e.target.value);
               setPage(1);
             }}
-            className="hf-input"
+            className="hf-input !h-[40px] !px-2.5 !text-[12.5px] min-w-0 xl:flex-1 max-w-[190px]"
           >
             <option value="">Hostel: All</option>
             {meta.hostels.map((h) => (
@@ -368,7 +368,7 @@ export default function FeeManagementPage({
               setDepartment(e.target.value);
               setPage(1);
             }}
-            className="hf-input"
+            className="hf-input !h-[40px] !px-2.5 !text-[12.5px] min-w-0 xl:flex-1 max-w-[130px]"
           >
             <option value="">Dept: All</option>
             {meta.departments.map((d) => (
@@ -383,7 +383,7 @@ export default function FeeManagementPage({
               setYear(e.target.value);
               setPage(1);
             }}
-            className="hf-input"
+            className="hf-input !h-[40px] !px-2.5 !text-[12.5px] min-w-0 xl:flex-1 max-w-[125px]"
           >
             <option value="">Year: All</option>
             {meta.years.map((y) => (
@@ -398,7 +398,7 @@ export default function FeeManagementPage({
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="hf-input"
+            className="hf-input !h-[40px] !px-2.5 !text-[12.5px] min-w-0 xl:flex-1 max-w-[160px]"
           >
             <option value="">Status: All Statuses</option>
             <option value="PAID">Paid</option>
@@ -410,7 +410,7 @@ export default function FeeManagementPage({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="hf-input"
+            className="hf-input !h-[40px] !px-2.5 !text-[12.5px] min-w-0 xl:flex-1 max-w-[170px]"
           >
             <option value="pending_desc">Sort: Highest Pending</option>
             <option value="pending_asc">Sort: Lowest Pending</option>
@@ -420,14 +420,18 @@ export default function FeeManagementPage({
           </select>
         </div>
 
-        <button type="button" onClick={handleExportCsv} className="hf-btn-secondary">
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          className="hf-btn-secondary !h-[40px] !px-3.5 !text-[13px] shrink-0"
+        >
           <Download size={16} />
           Export
         </button>
       </section>
 
       {/* Main Split: Student Fee Ledger + Printable Payment Receipt Panel */}
-      <section className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_336px] gap-4 items-start">
+      <section className="grid grid-cols-1 min-[1440px]:grid-cols-[minmax(0,1fr)_292px] 2xl:grid-cols-[minmax(0,1fr)_324px] gap-4 items-start">
         <StudentFeeTable
           items={ledger.items}
           total={ledger.total}

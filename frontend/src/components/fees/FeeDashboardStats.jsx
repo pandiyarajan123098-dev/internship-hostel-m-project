@@ -25,9 +25,9 @@ export default function FeeDashboardStats({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Hero KPI Row matching Reference Screenshot 2 */}
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_272px] gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_260px] gap-4 items-stretch">
         <KpiCard
           label="Total Expected"
           hint="Total Fees Assigned"
@@ -71,14 +71,14 @@ export default function FeeDashboardStats({
         />
 
         {/* Two Blue Action Tiles matching Reference Screenshot 2 */}
-        <div className="grid grid-cols-2 gap-3 md:col-span-2 xl:col-span-1 no-print">
+        <div className="grid grid-cols-2 gap-3 h-full md:col-span-2 xl:col-span-1 no-print">
           <button
             type="button"
             onClick={onOpenGenerate}
-            className="bg-hf-primary hover:bg-hf-primaryHover text-white rounded-card p-3.5 flex flex-col items-center justify-center gap-2 text-[13px] font-semibold leading-snug shadow-sm transition-colors"
+            className="h-full bg-hf-primary hover:bg-hf-primaryHover text-white rounded-card p-4 flex flex-col items-center justify-center gap-2 text-[13px] font-semibold leading-snug shadow-sm transition-colors"
           >
             <Zap size={22} />
-            <span>
+            <span className="text-center">
               Generate Fee
               <br />
               Charge
@@ -87,10 +87,10 @@ export default function FeeDashboardStats({
           <button
             type="button"
             onClick={onOpenRecordPayment}
-            className="bg-hf-primary hover:bg-hf-primaryHover text-white rounded-card p-3.5 flex flex-col items-center justify-center gap-2 text-[13px] font-semibold leading-snug shadow-sm transition-colors"
+            className="h-full bg-hf-primary hover:bg-hf-primaryHover text-white rounded-card p-4 flex flex-col items-center justify-center gap-2 text-[13px] font-semibold leading-snug shadow-sm transition-colors"
           >
             <CreditCard size={22} />
-            <span>
+            <span className="text-center">
               Record
               <br />
               Payment
@@ -100,7 +100,7 @@ export default function FeeDashboardStats({
       </section>
 
       {/* Two Strictly Separated Progress Visualizations */}
-      <section className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-4">
+      <section className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-4 items-stretch">
         {/* Metric 1: Student Payment Completion % (count-based) */}
         <div className="hf-card p-5">
           <div className="flex items-start justify-between gap-3 mb-4">

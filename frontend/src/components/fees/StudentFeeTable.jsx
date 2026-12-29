@@ -21,7 +21,7 @@ export default function StudentFeeTable({
 
   return (
     <div className="hf-card overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-hf-border">
+      <div className="flex items-center justify-between px-4 2xl:px-5 py-4 border-b border-hf-border">
         <div>
           <h2 className="text-[16px] font-semibold text-hf-text">
             {readOnlyWarden ? "Assigned Hostel Fee Status" : "Student Fee Ledger"}
@@ -32,19 +32,19 @@ export default function StudentFeeTable({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse min-w-[820px]">
+      <div className="w-full overflow-x-auto lg:overflow-x-visible">
+        <table className="w-full border-collapse table-auto">
           <thead>
             <tr>
-              <th className="hf-table-th pl-5">Student ID &amp; Name</th>
-              <th className="hf-table-th">Dept / Year</th>
-              <th className="hf-table-th">Room / Hostel</th>
-              {!readOnlyWarden && <th className="hf-table-th text-right">Total Fee</th>}
-              {!readOnlyWarden && <th className="hf-table-th text-right">Paid Amount</th>}
-              <th className="hf-table-th text-right">Pending</th>
-              <th className="hf-table-th">Due Date</th>
-              <th className="hf-table-th">Status</th>
-              <th className="hf-table-th pr-5">{readOnlyWarden ? "Restriction" : "Actions"}</th>
+              <th className="hf-table-th pl-4 pr-2 2xl:px-3">Student ID &amp; Name</th>
+              <th className="hf-table-th px-2 2xl:px-3">Dept / Year</th>
+              <th className="hf-table-th px-2 2xl:px-3">Room / Hostel</th>
+              {!readOnlyWarden && <th className="hf-table-th px-2 2xl:px-3 text-right">Total Fee</th>}
+              {!readOnlyWarden && <th className="hf-table-th px-2 2xl:px-3 text-right">Paid Amount</th>}
+              <th className="hf-table-th px-2 2xl:px-3 text-right">Pending</th>
+              <th className="hf-table-th px-2 2xl:px-3">Due Date</th>
+              <th className="hf-table-th px-2 2xl:px-3">Status</th>
+              <th className="hf-table-th pl-2 pr-4 2xl:px-3">{readOnlyWarden ? "Restriction" : "Actions"}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -62,55 +62,57 @@ export default function StudentFeeTable({
               </tr>
             ) : (
               items.map((r) => (
-                <tr key={r.id} className="h-[56px] hover:bg-[#F8FAFC] transition-colors">
-                  <td className="hf-table-td pl-5">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-[#E8F0FE] text-hf-navy text-[11.5px] font-bold flex items-center justify-center shrink-0">
+                <tr key={r.id} className="h-[60px] hover:bg-[#F8FAFC] transition-colors">
+                  <td className="hf-table-td pl-4 pr-2 2xl:px-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-full bg-[#E8F0FE] text-hf-navy text-[11px] font-bold flex items-center justify-center shrink-0">
                         {getInitials(r.studentName)}
                       </div>
-                      <div>
-                        <div className="font-semibold text-hf-text leading-tight">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-hf-text leading-tight whitespace-nowrap">
                           {r.studentName}
                         </div>
-                        <div className="text-[11.5px] text-hf-muted">
+                        <div className="text-[11px] text-hf-muted leading-tight mt-0.5 whitespace-nowrap">
                           {r.studentId}
                           {r.actionRestricted && !readOnlyWarden && (
-                            <span className="ml-1.5 text-hf-danger font-semibold">· Restricted</span>
+                            <span className="ml-1 text-hf-danger font-semibold">· Restricted</span>
                           )}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="hf-table-td">
-                    <div>{r.department}</div>
-                    <div className="text-[11.5px] text-hf-muted">{r.year}</div>
+                  <td className="hf-table-td px-2 2xl:px-3 whitespace-nowrap">
+                    <div className="leading-tight">{r.department}</div>
+                    <div className="text-[11px] text-hf-muted leading-tight mt-0.5">{r.year}</div>
                   </td>
-                  <td className="hf-table-td">
-                    <div>{r.roomNumber}</div>
-                    <div className="text-[11.5px] text-hf-muted">{r.hostelName.split(" ")[0]}</div>
+                  <td className="hf-table-td px-2 2xl:px-3 whitespace-nowrap">
+                    <div className="leading-tight">{r.roomNumber}</div>
+                    <div className="text-[11px] text-hf-muted leading-tight mt-0.5">{r.hostelName.split(" ")[0]}</div>
                   </td>
                   {!readOnlyWarden && (
-                    <td className="hf-table-td text-right tabular-nums whitespace-nowrap">
+                    <td className="hf-table-td px-2 2xl:px-3 text-right tabular-nums whitespace-nowrap text-[12.5px] 2xl:text-[13px]">
                       {formatINR(r.totalAmount, 2)}
                     </td>
                   )}
                   {!readOnlyWarden && (
-                    <td className="hf-table-td text-right tabular-nums whitespace-nowrap font-semibold text-hf-success">
+                    <td className="hf-table-td px-2 2xl:px-3 text-right tabular-nums whitespace-nowrap text-[12.5px] 2xl:text-[13px] font-semibold text-hf-success">
                       {formatINR(r.paidAmount, 2)}
                     </td>
                   )}
                   <td
-                    className={`hf-table-td text-right tabular-nums whitespace-nowrap font-bold ${
+                    className={`hf-table-td px-2 2xl:px-3 text-right tabular-nums whitespace-nowrap text-[12.5px] 2xl:text-[13px] font-bold ${
                       r.balanceAmount > 0 ? "text-hf-danger" : "text-hf-muted"
                     }`}
                   >
                     {formatINR(r.balanceAmount, 2)}
                   </td>
-                  <td className="hf-table-td whitespace-nowrap">{formatDate(r.dueDate)}</td>
-                  <td className="hf-table-td">
+                  <td className="hf-table-td px-2 2xl:px-3 whitespace-nowrap text-[12.5px] 2xl:text-[13px]">
+                    {formatDate(r.dueDate)}
+                  </td>
+                  <td className="hf-table-td px-2 2xl:px-3 whitespace-nowrap">
                     <StatusBadge status={r.status} />
                   </td>
-                  <td className="hf-table-td pr-5">
+                  <td className="hf-table-td pl-2 pr-4 2xl:px-3 whitespace-nowrap">
                     {readOnlyWarden ? (
                       r.actionRestricted ? (
                         <div>
@@ -128,9 +130,9 @@ export default function StudentFeeTable({
                           <button
                             type="button"
                             onClick={() => onRecordPayment?.(r)}
-                            className="h-8 px-2.5 rounded-[6px] border border-hf-border bg-white hover:border-hf-primary hover:text-hf-primary text-[12px] font-semibold text-hf-text transition-colors whitespace-nowrap"
+                            className="h-[30px] px-2 rounded-[6px] border border-hf-border bg-white hover:border-hf-primary hover:text-hf-primary text-[11.5px] font-semibold text-hf-text transition-colors whitespace-nowrap shrink-0"
                           >
-                            Record payment
+                            Record Payment
                           </button>
                         )}
                         {r.payments?.length > 0 && (
@@ -138,18 +140,18 @@ export default function StudentFeeTable({
                             type="button"
                             title="Preview receipt"
                             onClick={() => onPreviewReceipt?.(r.payments[0])}
-                            className="w-8 h-8 rounded-[6px] border border-hf-border bg-white hover:border-hf-primary hover:text-hf-primary flex items-center justify-center text-hf-secondary"
+                            className="w-[30px] h-[30px] shrink-0 rounded-[6px] border border-hf-border bg-white hover:border-hf-primary hover:text-hf-primary flex items-center justify-center text-hf-secondary"
                           >
-                            <ReceiptText size={15} />
+                            <ReceiptText size={14} />
                           </button>
                         )}
                         <button
                           type="button"
                           title="View student ledger"
                           onClick={() => onViewLedger?.(r)}
-                          className="w-8 h-8 rounded-[6px] border border-hf-border bg-white hover:border-hf-primary hover:text-hf-primary flex items-center justify-center text-hf-secondary"
+                          className="w-[30px] h-[30px] shrink-0 rounded-[6px] border border-hf-border bg-white hover:border-hf-primary hover:text-hf-primary flex items-center justify-center text-hf-secondary"
                         >
-                          <Eye size={15} />
+                          <Eye size={14} />
                         </button>
                       </div>
                     )}
@@ -162,7 +164,7 @@ export default function StudentFeeTable({
       </div>
 
       {/* Pagination */}
-      <div className="flex items-center justify-between px-5 py-3.5 border-t border-hf-border text-[13px] text-hf-secondary no-print">
+      <div className="flex items-center justify-between px-4 2xl:px-5 py-3.5 border-t border-hf-border text-[13px] text-hf-secondary no-print">
         <span>
           Page {page} of {totalPages}
         </span>

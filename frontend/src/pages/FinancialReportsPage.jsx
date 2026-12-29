@@ -79,7 +79,7 @@ export default function FinancialReportsPage({ role = "ADMIN", globalSearch = ""
   return (
     <div className="space-y-5">
       {/* Top Hero Row matching Reference Screenshot 1 */}
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_190px] gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_190px] gap-4 items-stretch">
         <KpiCard
           label="Total Revenue"
           hint="Actual Fee Collections"
@@ -115,11 +115,11 @@ export default function FinancialReportsPage({ role = "ADMIN", globalSearch = ""
         />
 
         {/* Stacked Export & Print Buttons matching Reference Screenshot 1 */}
-        <div className="flex flex-row xl:flex-col gap-2.5 justify-center md:col-span-2 xl:col-span-1 no-print">
+        <div className="flex flex-row xl:flex-col gap-3 h-full md:col-span-2 xl:col-span-1 no-print">
           <button
             type="button"
             onClick={() => setExportOpen(true)}
-            className="hf-btn-primary flex-1 xl:w-full"
+            className="hf-btn-primary flex-1 xl:w-full h-full min-h-[44px]"
           >
             <Download size={16} />
             Export Report
@@ -127,7 +127,7 @@ export default function FinancialReportsPage({ role = "ADMIN", globalSearch = ""
           <button
             type="button"
             onClick={() => window.print()}
-            className="hf-btn-primary flex-1 xl:w-full"
+            className="hf-btn-primary flex-1 xl:w-full h-full min-h-[44px]"
           >
             <Printer size={16} />
             Print Summary
@@ -136,34 +136,34 @@ export default function FinancialReportsPage({ role = "ADMIN", globalSearch = ""
       </section>
 
       {/* Secondary Strip: Assigned Fees & Collection % + Hostel filter */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-center">
-        <div className="hf-card px-4 py-3">
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+        <div className="hf-card px-5 py-4 flex flex-col justify-center">
           <div className="text-[12px] text-hf-secondary font-medium">Total Fees Assigned (Billed)</div>
           <div className="text-[19px] font-bold text-hf-text tabular-nums mt-0.5">
             {formatINR(ov.totalFeesAssigned)}
           </div>
         </div>
-        <div className="hf-card px-4 py-3">
+        <div className="hf-card px-5 py-4 flex flex-col justify-center">
           <div className="text-[12px] text-hf-secondary font-medium">Collection Percentage</div>
           <div className="text-[19px] font-bold text-hf-success tabular-nums mt-0.5">
             {ov.collectionPct.toFixed(1)}%
           </div>
         </div>
-        <div className="hf-card px-4 py-3">
+        <div className="hf-card px-5 py-4 flex flex-col justify-center">
           <div className="text-[12px] text-hf-secondary font-medium">Students Who Paid</div>
           <div className="text-[19px] font-bold text-hf-text tabular-nums mt-0.5">
             {ov.studentsWhoPaid.toLocaleString("en-IN")}
           </div>
         </div>
-        <div className="hf-card px-4 py-2.5 flex items-center justify-between gap-2 no-print">
-          <span className="text-[12px] font-semibold text-hf-secondary">Hostel Scope</span>
+        <div className="hf-card px-5 py-4 flex items-center justify-between gap-2 no-print">
+          <span className="text-[12px] font-semibold text-hf-secondary whitespace-nowrap">Hostel Scope</span>
           <select
             value={hostelId}
             onChange={(e) => {
               setHostelId(e.target.value);
               setPendPage(1);
             }}
-            className="hf-input !h-9 !text-[12.5px]"
+            className="hf-input !h-[38px] !px-2.5 !text-[12.5px] min-w-0 max-w-[170px]"
           >
             <option value="">All Hostels</option>
             {meta.hostels.map((h) => (

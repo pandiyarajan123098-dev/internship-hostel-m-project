@@ -34,8 +34,8 @@ export default function PendingFeeReport({
         </select>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse min-w-[680px]">
+      <div className="w-full overflow-x-auto lg:overflow-x-visible">
+        <table className="w-full border-collapse">
           <thead>
             <tr>
               <th className="hf-table-th pl-5">Student</th>
@@ -57,32 +57,32 @@ export default function PendingFeeReport({
               </tr>
             ) : (
               items.map((r) => (
-                <tr key={r.id} className="h-[54px] hover:bg-[#F8FAFC]">
-                  <td className="hf-table-td pl-5">
+                <tr key={r.id} className="h-[60px] hover:bg-[#F8FAFC]">
+                  <td className="hf-table-td pl-5 whitespace-nowrap">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-full bg-[#E8F0FE] text-hf-navy text-[11px] font-bold flex items-center justify-center shrink-0">
                         {getInitials(r.studentName)}
                       </div>
                       <div>
-                        <div className="font-semibold text-hf-text leading-tight">{r.studentName}</div>
-                        <div className="text-[11px] text-hf-muted">{r.studentId}</div>
+                        <div className="font-semibold text-hf-text leading-tight whitespace-nowrap">{r.studentName}</div>
+                        <div className="text-[11px] text-hf-muted leading-tight mt-0.5 whitespace-nowrap">{r.studentId}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="hf-table-td">
-                    <div>{r.roomNumber}</div>
-                    <div className="text-[11px] text-hf-muted">{r.hostelName.split(" ")[0]}</div>
+                  <td className="hf-table-td whitespace-nowrap">
+                    <div className="leading-tight">{r.roomNumber}</div>
+                    <div className="text-[11px] text-hf-muted leading-tight mt-0.5">{r.hostelName.split(" ")[0]}</div>
                   </td>
-                  <td className="hf-table-td">{r.billingPeriodLabel}</td>
-                  <td className="hf-table-td text-right tabular-nums">{formatINR(r.totalAmount)}</td>
-                  <td className="hf-table-td text-right tabular-nums text-hf-success font-medium">
+                  <td className="hf-table-td whitespace-nowrap">{r.billingPeriodLabel}</td>
+                  <td className="hf-table-td text-right tabular-nums whitespace-nowrap">{formatINR(r.totalAmount)}</td>
+                  <td className="hf-table-td text-right tabular-nums whitespace-nowrap text-hf-success font-medium">
                     {formatINR(r.paidAmount)}
                   </td>
-                  <td className="hf-table-td text-right tabular-nums text-hf-danger font-bold">
+                  <td className="hf-table-td text-right tabular-nums whitespace-nowrap text-hf-danger font-bold">
                     {formatINR(r.balanceAmount)}
                   </td>
                   <td className="hf-table-td whitespace-nowrap">{formatDate(r.dueDate)}</td>
-                  <td className="hf-table-td pr-5">
+                  <td className="hf-table-td pr-5 whitespace-nowrap">
                     <StatusBadge status={r.status} />
                   </td>
                 </tr>
