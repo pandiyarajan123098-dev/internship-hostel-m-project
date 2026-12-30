@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — HostelFlow · Flowboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/login.css" />
+</head>
+<body>
+  <div class="bg-lines" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <path d="M-80,180 C220,90 420,310 740,210 C1060,110 1240,270 1520,160" />
+      <path d="M-120,380 C180,270 480,490 820,370 C1120,265 1300,430 1560,330" />
+      <path d="M-60,610 C260,510 510,720 860,590 C1180,470 1320,650 1540,550" />
+      <path d="M-100,810 C210,710 490,900 840,780 C1150,675 1340,850 1550,760" />
+    </svg>
+  </div>
+
+  <main class="auth-card">
+    <section class="auth-brand-col">
+      <div>
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round">
+              <path d="M4 9c3-2 6-2 9 0s5 2 7 0"/><path d="M4 14c3-2 6-2 9 0s5 2 7 0"/><path d="M4 19c3-2 6-2 9 0s5 2 7 0"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">HostelFlow</div>
+            <div class="brand-sub">Flowboard Hostel Finance</div>
+          </div>
+        </div>
+        <div style="margin-top:34px">
+          <span class="eyebrow">1,000+ Student Financial Platform</span>
+          <h1>Exact fee ledgers &amp; financial reports, built for clarity.</h1>
+          <p>Manage hostel fee structures, idempotent billing, atomic payment receipts, expenses, and role-based access for Admin, Wardens, and Students.</p>
+        </div>
+      </div>
+
+      <div class="preview-box" aria-hidden="true">
+        <div class="preview-kpis">
+          <div class="pkpi">
+            <span>Fee Collection</span>
+            <strong>₹62.4L</strong>
+            <small>Exact INR Paise</small>
+          </div>
+          <div class="pkpi">
+            <span>Role Protection</span>
+            <strong>3 Roles</strong>
+            <small style="color:#1A73E8">Admin · Warden · Student</small>
+          </div>
+        </div>
+        <div class="preview-bars">
+          <i style="height:48%"></i><i class="sec" style="height:26%"></i>
+          <i style="height:72%"></i><i class="sec" style="height:34%"></i>
+          <i style="height:88%"></i><i class="sec" style="height:41%"></i>
+          <i style="height:64%"></i><i class="sec" style="height:29%"></i>
+          <i style="height:96%"></i><i class="sec" style="height:38%"></i>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-form-col">
+      <h2>Sign in to Flowboard</h2>
+      <p class="auth-lead">Choose your role or enter your HostelFlow credentials.</p>
+
+      <div class="role-tabs" role="tablist">
+        <button type="button" class="role-tab active" data-role="admin">Admin</button>
+        <button type="button" class="role-tab" data-role="warden">Warden</button>
+        <button type="button" class="role-tab" data-role="student">Student</button>
+      </div>
+
+      <div id="loginError" class="alert-err" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" autocomplete="username" placeholder="admin@hostelflow.edu" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">Sign In as Admin</button>
+      </form>
+
+      <div class="demo-box">
+        <div class="demo-box-head">Quick-Fill Demo Accounts</div>
+        <div class="demo-btns">
+          <button type="button" class="demo-chip" data-fill="admin">Admin</button>
+          <button type="button" class="demo-chip" data-fill="warden">Warden (Blk A)</button>
+          <button type="button" class="demo-chip" data-fill="student">Student (1001)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/login.js"></script>
+</body>
+</html>

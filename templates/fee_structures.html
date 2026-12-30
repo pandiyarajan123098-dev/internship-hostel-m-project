@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fee Structures — HostelFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="hfSidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="hfTopbar"></header>
+      <main class="content">
+        <div class="info-banner">
+          <strong>Historical Integrity Guarantee:</strong> Editing a fee structure updates future billing charges only. Previously generated student fee records remain preserved as immutable line-item snapshots.
+        </div>
+
+        <section class="reports-bottom-grid" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+          <div class="card" style="padding:18px 0 14px">
+            <div class="card-header" style="padding:0 20px">
+              <div>
+                <h2 class="card-title">Active Fee Structures</h2>
+                <p class="card-subtitle">Rent, Mess, Maintenance, Security Deposit &amp; Other Charges</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddStruct">+ New Structure</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Structure Name</th>
+                    <th>Fee Type</th>
+                    <th>Scope</th>
+                    <th>Frequency</th>
+                    <th class="num">Amount</th>
+                    <th>Effective From</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="structBody"><tr><td colspan="7" class="loading-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Fee Types</h2>
+                <p class="card-subtitle">Categories used in billing</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnAddType">+ Add Type</button>
+            </div>
+            <div id="typeList"><div class="loading-state">Loading…</div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Fee Structure Modal -->
+  <div class="modal-backdrop" id="modalStruct">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="structModalTitle">Create Fee Structure</h3>
+        <button class="modal-close" onclick="HF.closeModal('modalStruct')">&times;</button>
+      </div>
+      <form id="structForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label>Structure Name</label>
+              <input id="sName" class="input" required placeholder="e.g. Shared Room Rent 2027" />
+            </div>
+            <div class="form-field">
+              <label>Fee Type</label>
+              <select id="sType" class="input" required></select>
+            </div>
+            <div class="form-field">
+              <label>Amount (₹)</label>
+              <input id="sAmount" type="number" step="0.01" min="1" class="input" required />
+            </div>
+            <div class="form-field">
+              <label>Billing Frequency</label>
+              <select id="sFreq" class="input">
+                <option value="MONTHLY">Monthly</option>
+                <option value="QUARTERLY">Quarterly</option>
+                <option value="SEMESTER">Semester</option>
+                <option value="YEARLY">Yearly</option>
+                <option value="ONE_TIME">One-Time</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Due Day of Month</label>
+              <input id="sDueDay" type="number" min="1" max="28" value="10" class="input" required />
+            </div>
+            <div class="form-field">
+              <label>Hostel (optional)</label>
+              <select id="sHostel" class="input"><option value="">All Hostels</option></select>
+            </div>
+            <div class="form-field">
+              <label>Room Type (optional)</label>
+              <select id="sRoomType" class="input">
+                <option value="">All Room Types</option>
+                <option value="Single">Single</option>
+                <option value="Shared">Shared</option>
+                <option value="Dormitory">Dormitory</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Effective From</label>
+              <input id="sEffFrom" type="date" class="input" required />
+            </div>
+            <div class="form-field">
+              <label>Effective To (optional)</label>
+              <input id="sEffTo" type="date" class="input" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="HF.closeModal('modalStruct')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Structure</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fee Type Modal -->
+  <div class="modal-backdrop" id="modalType">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Add Fee Type</h3>
+        <button class="modal-close" onclick="HF.closeModal('modalType')">&times;</button>
+      </div>
+      <form id="typeForm">
+        <div class="modal-body">
+          <div class="form-field"><label>Code</label><input id="tCode" class="input" required placeholder="e.g. EXAM_FEE" /></div>
+          <div class="form-field"><label>Name</label><input id="tName" class="input" required placeholder="e.g. Hostel Maintenance Surcharge" /></div>
+          <div class="form-field"><label>Description</label><input id="tDesc" class="input" /></div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="tRec" checked /> Recurring monthly charge</label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="HF.closeModal('modalType')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Fee Type</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/icons.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/layout.js"></script>
+  <script>
+    (async function () {
+      let editingId = null;
+      await Layout.init({ activePage: "structures", title: "Fee Structures", subtitle: "Configure rent, mess, maintenance & future billing rules", showSearch: false });
+      const meta = await HF.api("/api/fees/meta");
+      meta.hostels.forEach(h => document.getElementById("sHostel").insertAdjacentHTML("beforeend", `<option value="${h.id}">${HF.esc(h.name)}</option>`));
+
+      async function loadAll() {
+        const [types, structs] = await Promise.all([HF.api("/api/fees/types"), HF.api("/api/fees/structures")]);
+        document.getElementById("sType").innerHTML = types.map(t => `<option value="${t.id}">${HF.esc(t.name)}</option>`).join("");
+        document.getElementById("typeList").innerHTML = types.map(t => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F1F5F9">
+            <div><div style="font-weight:600">${HF.esc(t.name)}</div><div class="student-sub">${HF.esc(t.code)} · ${t.is_recurring ? "Recurring" : "One-time"}</div></div>
+            <span class="badge ${t.is_active ? "badge-paid" : "badge-neutral"}">${t.is_active ? "Active" : "Inactive"}</span>
+          </div>`).join("");
+        document.getElementById("structBody").innerHTML = structs.map(s => `
+          <tr>
+            <td><strong>${HF.esc(s.name)}</strong><div class="student-sub">v${s.version}</div></td>
+            <td>${HF.esc(s.fee_type_name)}</td>
+            <td style="font-size:12px">${HF.esc(s.hostel_name)}<div class="student-sub">${HF.esc(s.room_type)} · ${HF.esc(s.academic_year)}</div></td>
+            <td>${HF.esc(s.billing_frequency)}</td>
+            <td class="num" style="font-weight:700">${HF.formatINR(s.amount, 2)}</td>
+            <td>${HF.formatDate(s.effective_from)}</td>
+            <td><button class="btn btn-secondary btn-sm btn-edit" data-s='${HF.esc(JSON.stringify(s))}'>Edit</button></td>
+          </tr>`).join("");
+        document.querySelectorAll(".btn-edit").forEach(b => b.addEventListener("click", () => {
+          const s = JSON.parse(b.dataset.s);
+          editingId = s.id;
+          document.getElementById("structModalTitle").textContent = `Edit Fee Structure (v${s.version})`;
+          document.getElementById("sName").value = s.name;
+          document.getElementById("sType").value = s.fee_type_id;
+          document.getElementById("sType").disabled = true;
+          document.getElementById("sAmount").value = Number(s.amount).toFixed(2);
+          document.getElementById("sFreq").value = s.billing_frequency;
+          document.getElementById("sDueDay").value = s.due_day_of_month;
+          document.getElementById("sHostel").value = s.hostel_id || "";
+          document.getElementById("sRoomType").value = s.room_type === "All Room Types" ? "" : s.room_type;
+          document.getElementById("sEffFrom").value = s.effective_from;
+          document.getElementById("sEffTo").value = s.effective_to || "";
+          HF.openModal("modalStruct");
+        }));
+      }
+
+      document.getElementById("btnAddStruct").addEventListener("click", () => {
+        editingId = null;
+        document.getElementById("structModalTitle").textContent = "Create Fee Structure";
+        document.getElementById("structForm").reset();
+        document.getElementById("sType").disabled = false;
+        document.getElementById("sEffFrom").value = new Date().toISOString().slice(0, 10);
+        HF.openModal("modalStruct");
+      });
+      document.getElementById("btnAddType").addEventListener("click", () => { document.getElementById("typeForm").reset(); HF.openModal("modalType"); });
+
+      document.getElementById("structForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const body = {
+          name: document.getElementById("sName").value,
+          amount: document.getElementById("sAmount").value,
+          billing_frequency: document.getElementById("sFreq").value,
+          due_day_of_month: Number(document.getElementById("sDueDay").value),
+          hostel_id: document.getElementById("sHostel").value ? Number(document.getElementById("sHostel").value) : null,
+          room_type: document.getElementById("sRoomType").value || null,
+          effective_from: document.getElementById("sEffFrom").value,
+          effective_to: document.getElementById("sEffTo").value || null,
+        };
+        try {
+          if (editingId) {
+            await HF.api(`/api/fees/structures/${editingId}`, { method: "PATCH", body });
+            HF.toast("Fee structure updated for future billing only.", "success");
+          } else {
+            body.fee_type_id = Number(document.getElementById("sType").value);
+            await HF.api("/api/fees/structures", { method: "POST", body });
+            HF.toast("Fee structure created.", "success");
+          }
+          HF.closeModal("modalStruct");
+          loadAll();
+        } catch (err) { HF.toast(err.message, "error"); }
+      });
+
+      document.getElementById("typeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await HF.api("/api/fees/types", { method: "POST", body: {
+            code: document.getElementById("tCode").value,
+            name: document.getElementById("tName").value,
+            description: document.getElementById("tDesc").value || null,
+            is_recurring: document.getElementById("tRec").checked,
+          }});
+          HF.toast("Fee type created.", "success");
+          HF.closeModal("modalType");
+          loadAll();
+        } catch (err) { HF.toast(err.message, "error"); }
+      });
+
+      loadAll();
+    })();
+  </script>
+</body>
+</html>

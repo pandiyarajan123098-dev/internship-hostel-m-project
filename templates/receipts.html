@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receipts &amp; Invoices — HostelFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="hfSidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="hfTopbar"></header>
+      <main class="content">
+        <section class="filter-bar">
+          <div class="filter-group">
+            <select id="rPeriod" class="select-pill"><option value="">All Billing Periods</option></select>
+            <select id="rMode" class="select-pill">
+              <option value="">All Payment Modes</option>
+              <option value="UPI">UPI</option><option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="CARD">Card</option><option value="CASH">Cash</option><option value="OTHER">Other</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card" style="padding:18px 0 14px">
+          <div class="card-header" style="padding:0 20px">
+            <div><h2 class="card-title">Payment Transactions &amp; Receipts</h2><p class="card-subtitle" id="rMeta">Loading…</p></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Receipt #</th><th>Student</th><th>Period</th><th>Date</th><th>Mode / Ref</th><th class="num">Amount Paid</th><th class="num">Balance After</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="rBody"><tr><td colspan="9" class="loading-state">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination" style="padding:12px 20px 0">
+            <span id="rPageInfo">Page 1 of 1</span>
+            <div class="pagination-btns">
+              <button class="btn btn-secondary btn-sm" id="rPrev">Previous</button>
+              <button class="btn btn-secondary btn-sm" id="rNext">Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/static/js/icons.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/layout.js"></script>
+  <script>
+    (async function () {
+      let page = 1, search = "";
+      await Layout.init({ activePage: "receipts", title: "Receipts & Invoices", subtitle: "Official payment transactions, PDF receipts & audit reversals", searchPlaceholder: "Search receipt #, ref #, student...", onSearch: v => { search = v.trim(); page = 1; load(); } });
+      const meta = await HF.api("/api/fees/meta");
+      meta.billing_periods.forEach(p => document.getElementById("rPeriod").insertAdjacentHTML("beforeend", `<option value="${p.id}">${HF.esc(p.label)}</option>`));
+
+      async function load() {
+        const q = new URLSearchParams({ page, page_size: 14 });
+        const bp = document.getElementById("rPeriod").value, md = document.getElementById("rMode").value;
+        if (bp) q.set("billing_period_id", bp);
+        if (md) q.set("payment_mode", md);
+        if (search) q.set("search", search);
+        const d = await HF.api(`/api/payments?${q.toString()}`);
+        document.getElementById("rMeta").textContent = `${d.total.toLocaleString("en-IN")} transaction(s)`;
+        document.getElementById("rPageInfo").textContent = `Page ${d.page} of ${d.total_pages}`;
+        document.getElementById("rPrev").disabled = d.page <= 1;
+        document.getElementById("rNext").disabled = d.page >= d.total_pages;
+
+        const body = document.getElementById("rBody");
+        body.innerHTML = d.items.length ? d.items.map(p => `
+          <tr>
+            <td><strong>${HF.esc(p.receipt_number || "-")}</strong></td>
+            <td><div><strong>${HF.esc(p.student_name)}</strong></div><div class="student-sub">${HF.esc(p.student_code)} · ${HF.esc(p.room_number)}</div></td>
+            <td>${HF.esc(p.billing_period_label)}</td>
+            <td style="white-space:nowrap">${HF.formatDate(p.payment_date)}</td>
+            <td><div>${HF.esc(p.payment_mode.replace("_", " "))}</div><div class="student-sub">${HF.esc(p.transaction_ref)}</div></td>
+            <td class="num" style="color:var(--success);font-weight:700">${HF.formatINR(p.amount, 2)}</td>
+            <td class="num">${HF.formatINR(p.remaining_balance, 2)}</td>
+            <td>${HF.statusBadge(p.status)}${p.reversal_reason ? `<div class="student-sub">${HF.esc(p.reversal_reason)}</div>` : ""}</td>
+            <td>
+              <div style="display:flex;gap:6px">
+                ${p.receipt_id ? `<a class="btn btn-secondary btn-sm" href="/api/payments/receipts/${p.receipt_id}/pdf" target="_blank">PDF</a>` : ""}
+                ${p.status === "ACTIVE" ? `<button class="btn btn-secondary btn-sm btn-rev" style="color:var(--danger)" data-id="${p.id}">Reverse</button>` : ""}
+              </div>
+            </td>
+          </tr>`).join("") : `<tr><td colspan="9" class="empty-state">No transactions found.</td></tr>`;
+
+        body.querySelectorAll(".btn-rev").forEach(b => b.addEventListener("click", async () => {
+          const reason = prompt("Enter reversal reason (transaction is preserved in audit history):");
+          if (!reason || reason.trim().length < 4) return;
+          try {
+            await HF.api(`/api/payments/${b.dataset.id}/reverse`, { method: "POST", body: { reason } });
+            HF.toast("Payment reversed.", "warning");
+            load();
+          } catch (err) { HF.toast(err.message, "error"); }
+        }));
+      }
+
+      document.getElementById("rPeriod").addEventListener("change", () => { page = 1; load(); });
+      document.getElementById("rMode").addEventListener("change", () => { page = 1; load(); });
+      document.getElementById("rPrev").addEventListener("click", () => { if (page > 1) { page--; load(); } });
+      document.getElementById("rNext").addEventListener("click", () => { page++; load(); });
+      load();
+    })();
+  </script>
+</body>
+</html>

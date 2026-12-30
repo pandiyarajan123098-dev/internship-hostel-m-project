@@ -1,0 +1,140 @@
+/* Minimal module-scoped helpers for Fee Management & Financial Reports inside CodeSpark (pandi-fmsg).
+   All rules are scoped under .hf-scope so existing pandi-fmsg pages remain 100% unchanged. */
+
+.hf-scope .hf-progress-track {
+  height: 7px;
+  border-radius: 9999px;
+  background-color: #f2f4f7;
+  overflow: hidden;
+}
+.hf-scope .hf-progress-track-lg {
+  height: 10px;
+}
+.hf-scope .hf-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.hf-scope .hf-fee-table thead th {
+  padding: 12px 12px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.hf-scope .hf-fee-table tbody td {
+  padding: 12px 12px;
+  vertical-align: middle;
+  font-size: 0.84rem;
+}
+
+.hf-scope .hf-receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  padding: 0.25rem 0;
+}
+.hf-scope .hf-receipt-row > span:first-child {
+  color: var(--ta-text-muted, #667085);
+}
+.hf-scope .hf-receipt-row > span:last-child {
+  color: var(--ta-text, #101828);
+  font-weight: 600;
+  text-align: right;
+}
+
+.hf-scope .hf-receipt-divider {
+  border-top: 1px dashed var(--ta-border, #eaecf0);
+  margin: 0.65rem 0;
+}
+
+.hf-scope .hf-segmented {
+  display: inline-flex;
+  background-color: #f2f4f7;
+  border: 1px solid var(--ta-border, #eaecf0);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+.hf-scope .hf-segmented button {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #667085;
+}
+.hf-scope .hf-segmented button.active {
+  background: #ffffff;
+  color: #101828;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+}
+
+.hf-scope .hf-banner-info {
+  background-color: var(--ta-brand-soft, #ecf3ff);
+  border: 1px solid #bfdbfe;
+  color: #103a8c;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
+}
+.hf-scope .hf-banner-warning {
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
+}
+.hf-scope .hf-banner-danger {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
+}
+
+.hf-scope .hf-avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background-color: var(--ta-brand-soft, #ecf3ff);
+  color: var(--ta-brand, #1662e8);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hf-scope .hf-filter-ctrl {
+  height: 36px;
+  font-size: 0.8rem;
+  width: auto;
+  min-width: 0;
+}
+
+@media print {
+  .ta-sidebar,
+  .ta-header,
+  .hf-no-print {
+    display: none !important;
+  }
+  .ta-shell,
+  .ta-main,
+  .ta-content {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  .ta-card {
+    box-shadow: none !important;
+    border-color: #d0d5dd !important;
+    break-inside: avoid;
+  }
+}
