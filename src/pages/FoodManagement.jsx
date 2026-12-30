@@ -470,10 +470,10 @@ export default function FoodManagement() {
       ? currentUser.role === 'STUDENT'
         ? 'View your personal hostel fees, payment history, and receipts.'
         : currentUser.role === 'MANAGER'
-        ? 'Assigned hostel operational fee status and due dates.'
-        : 'Hostel fee ledger, structures, payments, and printable receipts.'
+        ? 'Operational fee status and due dates for your assigned hostel.'
+        : 'Manage student fee structures, charges, payments, and receipts.'
       : activeNav === 'financial-reports'
-      ? 'Overview and breakdown of hostel collections, expenses, and net income.'
+      ? 'Income, expenses, net cash position, and pending fee analytics.'
       : 'CodeSpark Smart Hostel Management System';
 
   const isFoodPage = activeNav === 'food-management';

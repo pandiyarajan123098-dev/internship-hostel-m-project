@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Reports — HostelFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="hfSidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="hfTopbar"></header>
+
+      <main class="content">
+        <!-- Top Hero Row matching Financial Reports Reference -->
+        <section class="top-hero-grid reports-hero" aria-label="Financial Overview KPIs">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Revenue</div>
+                <span class="kpi-sub-hint">Actual Fee Collections</span>
+              </div>
+              <div class="kpi-badge-icon green" id="iconTrend"></div>
+            </div>
+            <div class="kpi-value" id="repRevenue">₹0</div>
+            <div class="kpi-meta positive" id="repRevGrowth">0.0% vs previous period</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Expenses</div>
+                <span class="kpi-sub-hint">Recorded Active Outflow</span>
+              </div>
+            </div>
+            <div class="kpi-value" id="repExpenses">₹0</div>
+            <div class="kpi-meta" id="repExpCount">0 transactions</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Net Income</div>
+                <span class="kpi-sub-hint">Collections − Expenses</span>
+              </div>
+            </div>
+            <div class="kpi-value" id="repNetIncome">₹0</div>
+            <div class="kpi-meta" id="repNetMeta">Actual cash position</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Pending Fees</div>
+                <span class="kpi-sub-hint">Excluded from Revenue</span>
+              </div>
+              <span class="dot red" style="margin-top:6px"></span>
+            </div>
+            <div class="kpi-value" id="repPending">₹0</div>
+            <div class="kpi-meta danger" id="repOverdueMeta">0 students overdue</div>
+          </div>
+
+          <div class="action-stack no-print">
+            <button type="button" class="btn btn-primary btn-block" id="btnOpenExport">Export Report</button>
+            <button type="button" class="btn btn-primary btn-block" id="btnPrintSummary">Print Summary</button>
+          </div>
+        </section>
+
+        <!-- Assigned vs Collection KPI Strip + Controls -->
+        <section class="secondary-kpi-strip" style="grid-template-columns:1fr 1fr 1fr 1fr">
+          <div class="mini-stat">
+            <div>
+              <div class="mini-stat-label">Total Fees Assigned (Billed)</div>
+              <div class="mini-stat-val" id="repAssigned">₹0</div>
+            </div>
+          </div>
+          <div class="mini-stat">
+            <div>
+              <div class="mini-stat-label">Collection Percentage</div>
+              <div class="mini-stat-val" style="color:var(--success)" id="repCollectionPct">0.0%</div>
+            </div>
+          </div>
+          <div class="mini-stat">
+            <div>
+              <div class="mini-stat-label">Students Who Paid</div>
+              <div class="mini-stat-val" id="repPaidStudents">0</div>
+            </div>
+          </div>
+          <div class="mini-stat">
+            <div>
+              <div class="mini-stat-label">Payment Transactions</div>
+              <div class="mini-stat-val" id="repPayTxCount">0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Middle Row: Income vs. Expense Chart + Expense Summary by Category -->
+        <section class="reports-mid-grid">
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap">
+              <div>
+                <h2 class="card-title">Income vs. Expense Summary</h2>
+                <p class="card-subtitle" id="chartSubtitle">Monthly comparison from saved transactions</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" class="no-print">
+                <select id="repHostel" class="ctrl ctrl-sm" aria-label="Filter Hostel"><option value="">All Hostels</option></select>
+                <input type="date" id="wkStart" class="ctrl ctrl-sm" style="display:none" />
+                <input type="date" id="wkEnd" class="ctrl ctrl-sm" style="display:none" />
+                <select id="selMonth" class="ctrl ctrl-sm" style="display:none"></select>
+                <select id="selYear" class="ctrl ctrl-sm"></select>
+                <div class="segmented" role="tablist">
+                  <button type="button" data-mode="weekly">Weekly</button>
+                  <button type="button" data-mode="monthly" class="active">Monthly</button>
+                  <button type="button" data-mode="yearly">Yearly</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-legend" id="chartLegend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#1A73E8"></span>Income (<span id="legIncome">₹0</span>)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#BFDBFE"></span>Expenses (<span id="legExpense">₹0</span>)</span>
+              <span class="legend-item" id="legNetWrap" style="margin-left:auto;font-weight:700;color:var(--text-main)">Net: <span id="legNet">₹0</span></span>
+            </div>
+
+            <div class="chart-box" id="incomeExpenseChart"></div>
+            <div id="yoyBanner" class="info-banner" style="display:none;margin-top:10px"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Expense Summary by Category</h2>
+                <p class="card-subtitle" id="expCatSub">Selected period</p>
+              </div>
+              <a href="/expenses" class="btn btn-secondary btn-sm no-print">Manage</a>
+            </div>
+            <div id="expenseCatList">
+              <div class="loading-state">Loading expenses…</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Analytics Row: Paid vs Pending Breakdown & Room Occupancy & Revenue -->
+        <section class="reports-mid-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Paid vs. Pending Breakdown</h2>
+                <p class="card-subtitle" id="pvpSub">Live balance status from current billing cycle</p>
+              </div>
+            </div>
+            <div id="paidVsPendingBox">
+              <div class="loading-state">Loading breakdown…</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Room Occupancy &amp; Revenue</h2>
+                <p class="card-subtitle" id="roomOccSub">Capacity and collected rent by room type</p>
+              </div>
+            </div>
+            <div id="roomRevBox">
+              <div class="loading-state">Loading rooms…</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Row: Pending Fee Report Table + Student-wise Financial Ledger Lookup -->
+        <section class="reports-bottom-grid">
+          <div class="card" style="padding:18px 0 14px">
+            <div class="card-header" style="padding:0 20px;flex-wrap:wrap">
+              <div>
+                <h2 class="card-title">Pending Fee Report</h2>
+                <p class="card-subtitle" id="pendingRepMeta">Loading pending balances…</p>
+              </div>
+              <div style="display:flex;gap:8px" class="no-print">
+                <select id="pendStatus" class="ctrl ctrl-sm">
+                  <option value="">All Pending</option>
+                  <option value="OVERDUE">Overdue Only</option>
+                  <option value="PARTIALLY_PAID">Partially Paid</option>
+                  <option value="PENDING">Not Yet Due</option>
+                </select>
+                <a href="/api/reports/export?report_type=pending&fmt=csv" class="btn btn-secondary btn-sm">CSV</a>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Room / Hostel</th>
+                    <th>Period</th>
+                    <th class="num">Total</th>
+                    <th class="num">Paid</th>
+                    <th class="num">Pending</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="pendingRepBody">
+                  <tr><td colspan="8" class="loading-state">Loading…</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pagination" style="padding:12px 20px 0">
+              <span id="pendPageInfo">Page 1 of 1</span>
+              <div class="pagination-btns">
+                <button class="btn btn-secondary btn-sm" id="pendPrev">Previous</button>
+                <button class="btn btn-secondary btn-sm" id="pendNext">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Student Financial Ledger Lookup</h2>
+                <p class="card-subtitle">View charges, payments &amp; balances for any student</p>
+              </div>
+            </div>
+            <input type="text" id="repStudentSearch" class="input" style="width:100%" placeholder="Type student name or ID (e.g. STU-1001)…" />
+            <div id="repStudentResults" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+            <div id="repStudentLedgerOut" style="margin-top:12px"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: Export Report -->
+  <div class="modal-backdrop" id="modalExport">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Export Financial Report</h3>
+        <button class="modal-close" onclick="HF.closeModal('modalExport')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="expReportType">Report Type</label>
+            <select id="expReportType" class="input">
+              <option value="pending">Pending &amp; Overdue Fee Report</option>
+              <option value="ledger">Complete Student Fee Ledger</option>
+              <option value="monthly">Monthly Financial Summary</option>
+              <option value="yearly">Yearly Financial Summary</option>
+              <option value="expenses">Expense Ledger Report</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label for="expFormat">File Format</label>
+            <select id="expFormat" class="input">
+              <option value="pdf">PDF Document (Formatted &amp; Printable)</option>
+              <option value="xlsx">Excel Spreadsheet (.xlsx)</option>
+              <option value="csv">CSV Data File (.csv)</option>
+            </select>
+          </div>
+        </div>
+        <div class="info-banner">All totals are calculated dynamically from live database transactions.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="HF.closeModal('modalExport')">Cancel</button>
+        <button class="btn btn-primary" id="btnDoExport">Download Report</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/icons.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/layout.js"></script>
+  <script src="/static/js/reports.js"></script>
+</body>
+</html>

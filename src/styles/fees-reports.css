@@ -1,294 +1,123 @@
-/* Scoped styles for Fee Management & Financial Reports inside CodeSpark (pandi-fmsg).
-   All rules are prefixed with .hf- so teammate modules remain 100% unaffected. */
+/* Minimal module-scoped helpers for Fee Management & Financial Reports inside CodeSpark (pandi-fmsg).
+   All rules are scoped under .hf-scope so existing pandi-fmsg pages remain 100% unchanged. */
 
-.hf-module {
-  --hf-primary: var(--ta-brand, #1662e8);
-  --hf-primary-hover: var(--ta-brand-hover, #1152c7);
-  --hf-soft: var(--ta-brand-soft, #ecf3ff);
-  --hf-border: var(--ta-border, #eaecf0);
-  --hf-text: var(--ta-text, #101828);
-  --hf-muted: var(--ta-text-muted, #667085);
-  --hf-subtle: #98a2b3;
-  --hf-success: #16a34a;
-  --hf-success-bg: #dcfce7;
-  --hf-warning: #d97706;
-  --hf-warning-bg: #fef3c7;
-  --hf-danger: #dc2626;
-  --hf-danger-bg: #fee2e2;
-  --hf-chart-sec: #bfdbfe;
-}
-
-.hf-tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Status pills */
-.hf-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.65rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-.hf-badge-paid { background: var(--hf-success-bg); color: var(--hf-success); }
-.hf-badge-partial { background: var(--hf-warning-bg); color: var(--hf-warning); }
-.hf-badge-danger { background: var(--hf-danger-bg); color: var(--hf-danger); }
-.hf-badge-neutral { background: #f2f4f7; color: var(--hf-muted); }
-
-/* Action Tiles (Fee Management top row) */
-.hf-action-tile {
-  background-color: var(--hf-primary);
-  color: #ffffff;
-  border: none;
-  border-radius: 14px;
-  padding: 1rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: center;
-  transition: background-color 0.15s ease;
-  height: 100%;
-  width: 100%;
-  min-height: 104px;
-}
-.hf-action-tile:hover {
-  background-color: var(--hf-primary-hover);
-  color: #ffffff;
-}
-
-/* KPI typography */
-.hf-kpi-value {
-  font-size: 1.65rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--hf-text);
-}
-
-/* Clean Fee/Report tables (zero horizontal clipping on desktop) */
-.hf-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-@media (min-width: 1200px) {
-  .hf-table-wrap.hf-no-desktop-scroll {
-    overflow-x: visible;
-  }
-}
-
-.hf-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 0;
-}
-.hf-table thead th {
-  background-color: #f9fafb;
-  border-bottom: 1px solid var(--hf-border);
-  color: var(--hf-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.75rem 0.65rem;
-  vertical-align: middle;
-  white-space: nowrap;
-  text-align: left;
-}
-.hf-table tbody tr {
-  height: 60px;
-  border-bottom: 1px solid #f2f4f7;
-  transition: background-color 0.12s ease;
-}
-.hf-table tbody tr:last-child {
-  border-bottom: none;
-}
-.hf-table tbody tr:hover {
-  background-color: #f8fafc;
-}
-.hf-table tbody td {
-  padding: 0.65rem 0.625rem;
-  font-size: 0.8125rem;
-  color: var(--hf-text);
-  vertical-align: middle;
-  line-height: 1.3;
-}
-
-.hf-avatar-soft {
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px;
-  background-color: var(--hf-soft);
-  color: var(--hf-primary);
-  font-size: 0.7rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.hf-btn-xs {
-  height: 30px;
-  padding: 0 0.55rem;
-  border-radius: 6px;
-  border: 1px solid #d0d5dd;
-  background: #ffffff;
-  color: #344054;
-  font-size: 0.73rem;
-  font-weight: 600;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.12s ease, color 0.12s ease;
-}
-.hf-btn-xs:hover {
-  border-color: var(--hf-primary);
-  color: var(--hf-primary);
-}
-.hf-btn-icon-xs {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border-radius: 6px;
-  border: 1px solid #d0d5dd;
-  background: #ffffff;
-  color: var(--hf-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.hf-btn-icon-xs:hover {
-  border-color: var(--hf-primary);
-  color: var(--hf-primary);
-}
-
-/* Printable Payment Receipt Preview Panel */
-.hf-receipt-panel {
-  background-color: #f0f5fd;
-  border: 1px solid #dbeafe;
-  border-radius: 14px;
-  padding: 1rem;
-}
-.hf-receipt-sheet {
-  background-color: #ffffff;
-  border: 1px solid var(--hf-border);
-  border-radius: 10px;
-  padding: 1rem;
-}
-.hf-receipt-divider {
-  border-top: 1px dashed var(--hf-border);
-  margin: 0.65rem 0;
-}
-.hf-receipt-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  padding: 0.18rem 0;
-}
-.hf-receipt-row > span:first-child {
-  color: var(--hf-muted);
-}
-.hf-receipt-row > span:last-child {
-  color: var(--hf-text);
-  font-weight: 600;
-  text-align: right;
-}
-
-/* Progress bars */
-.hf-progress-track {
+.hf-scope .hf-progress-track {
   height: 7px;
   border-radius: 9999px;
   background-color: #f2f4f7;
   overflow: hidden;
 }
-.hf-progress-track.lg {
-  height: 12px;
+.hf-scope .hf-progress-track-lg {
+  height: 10px;
 }
-.hf-progress-fill {
+.hf-scope .hf-progress-fill {
   height: 100%;
   border-radius: 9999px;
   transition: width 0.3s ease;
 }
 
-/* Info / Alert Banners */
-.hf-banner-info {
-  background-color: var(--hf-soft);
-  border: 1px solid #bfdbfe;
-  color: #103a8c;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  font-size: 0.8125rem;
+.hf-scope .hf-fee-table thead th {
+  padding: 12px 12px;
+  white-space: nowrap;
+  vertical-align: middle;
 }
-.hf-banner-danger {
-  background-color: var(--hf-danger-bg);
-  border: 1px solid #fca5a5;
-  color: #991b1b;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  font-size: 0.8125rem;
-}
-.hf-banner-warning {
-  background-color: var(--hf-warning-bg);
-  border: 1px solid #fcd34d;
-  color: #92400e;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  font-size: 0.8125rem;
+.hf-scope .hf-fee-table tbody td {
+  padding: 12px 12px;
+  vertical-align: middle;
+  font-size: 0.84rem;
 }
 
-/* Segmented toggle (Weekly / Monthly / Yearly) */
-.hf-segmented {
+.hf-scope .hf-receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  padding: 0.25rem 0;
+}
+.hf-scope .hf-receipt-row > span:first-child {
+  color: var(--ta-text-muted, #667085);
+}
+.hf-scope .hf-receipt-row > span:last-child {
+  color: var(--ta-text, #101828);
+  font-weight: 600;
+  text-align: right;
+}
+
+.hf-scope .hf-receipt-divider {
+  border-top: 1px dashed var(--ta-border, #eaecf0);
+  margin: 0.65rem 0;
+}
+
+.hf-scope .hf-segmented {
   display: inline-flex;
   background-color: #f2f4f7;
-  border: 1px solid var(--hf-border);
-  border-radius: 8px;
-  padding: 3px;
+  border: 1px solid var(--ta-border, #eaecf0);
+  border-radius: 6px;
+  padding: 2px;
   gap: 2px;
 }
-.hf-segmented button {
+.hf-scope .hf-segmented button {
   border: none;
   background: transparent;
-  padding: 0.3rem 0.75rem;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
   font-size: 0.78rem;
   font-weight: 500;
-  color: var(--hf-muted);
+  color: #667085;
 }
-.hf-segmented button.active {
+.hf-scope .hf-segmented button.active {
   background: #ffffff;
-  color: var(--hf-text);
+  color: #101828;
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
 }
 
-/* Filter bar controls */
-.hf-filter-select {
-  height: 38px;
-  font-size: 0.78rem;
-  border-color: #d0d5dd;
+.hf-scope .hf-banner-info {
+  background-color: var(--ta-brand-soft, #ecf3ff);
+  border: 1px solid #bfdbfe;
+  color: #103a8c;
   border-radius: 8px;
-  padding: 0.35rem 1.85rem 0.35rem 0.6rem;
-  min-width: 0;
-  width: auto;
-  display: inline-block;
-  flex: 0 0 auto;
-  background-color: #ffffff;
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  -moz-appearance: none !important;
-  overflow: hidden;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
+}
+.hf-scope .hf-banner-warning {
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
+}
+.hf-scope .hf-banner-danger {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
 }
 
-/* Print support */
+.hf-scope .hf-avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background-color: var(--ta-brand-soft, #ecf3ff);
+  color: var(--ta-brand, #1662e8);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hf-scope .hf-filter-ctrl {
+  height: 36px;
+  font-size: 0.8rem;
+  width: auto;
+  min-width: 0;
+}
+
 @media print {
   .ta-sidebar,
   .ta-header,

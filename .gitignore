@@ -1,15 +1,19 @@
 # Dependencies & builds
 node_modules/
 frontend/node_modules/
-frontend/dist/
 dist/
+frontend/dist/
 build/
+.vite/
 
 # Environment & local secrets
 .env
 frontend/.env
 .jwt_secret
 /data/
+*.db
+*.db-shm
+*.db-wal
 
 # Python caches & tests
 __pycache__/
@@ -18,7 +22,8 @@ __pycache__/
 .venv/
 venv/
 
-# OS / Editor
+# Logs & OS / Editor
+*.log
 .DS_Store
 Thumbs.db
 .vscode/

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expenses — HostelFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="hfSidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="hfTopbar"></header>
+      <main class="content">
+        <section class="filter-bar">
+          <div class="filter-group">
+            <select id="eCat" class="select-pill"><option value="">All Categories</option></select>
+            <input type="date" id="eStart" class="ctrl" />
+            <input type="date" id="eEnd" class="ctrl" />
+          </div>
+          <div class="filter-group">
+            <a href="/api/reports/export?report_type=expenses&fmt=csv" class="btn btn-secondary">Export CSV</a>
+            <button class="btn btn-primary" id="btnAddExp">+ Record Expense</button>
+          </div>
+        </section>
+
+        <section class="reports-bottom-grid" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+          <div class="card" style="padding:18px 0 14px">
+            <div class="card-header" style="padding:0 20px">
+              <div><h2 class="card-title">Recorded Expenses</h2><p class="card-subtitle" id="expMeta">Loading…</p></div>
+              <strong style="font-size:18px;color:var(--text-main)" id="expTotal">₹0</strong>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Vendor</th><th>Mode / Ref</th><th class="num">Amount</th><th>Action</th></tr></thead>
+                <tbody id="expBody"><tr><td colspan="7" class="loading-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="pagination" style="padding:12px 20px 0">
+              <span id="expPageInfo">Page 1 of 1</span>
+              <div class="pagination-btns">
+                <button class="btn btn-secondary btn-sm" id="expPrev">Previous</button>
+                <button class="btn btn-secondary btn-sm" id="expNext">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Category Breakdown</h2><p class="card-subtitle">Active expenses</p></div></div>
+            <div id="catBars"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalExp">
+    <div class="modal">
+      <div class="modal-head"><h3>Record Expense</h3><button class="modal-close" onclick="HF.closeModal('modalExp')">&times;</button></div>
+      <form id="expForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field"><label>Category</label><select id="fCat" class="input" required></select></div>
+            <div class="form-field"><label>Amount (₹)</label><input id="fAmt" type="number" step="0.01" min="0.01" class="input" required /></div>
+            <div class="form-field full"><label>Description</label><input id="fDesc" class="input" required placeholder="e.g. Monthly electricity bill" /></div>
+            <div class="form-field"><label>Expense Date</label><input id="fDate" type="date" class="input" required /></div>
+            <div class="form-field"><label>Payment Mode</label>
+              <select id="fMode" class="input"><option value="BANK_TRANSFER">Bank Transfer</option><option value="UPI">UPI</option><option value="CARD">Card</option><option value="CASH">Cash</option><option value="OTHER">Other</option></select>
+            </div>
+            <div class="form-field"><label>Vendor</label><input id="fVendor" class="input" /></div>
+            <div class="form-field"><label>Reference Number</label><input id="fRef" class="input" /></div>
+            <div class="form-field full"><label>Hostel (optional)</label><select id="fHostel" class="input"><option value="">All Hostels</option></select></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="HF.closeModal('modalExp')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/icons.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/layout.js"></script>
+  <script>
+    (async function () {
+      let page = 1, search = "";
+      await Layout.init({ activePage: "expenses", title: "Expenses", subtitle: "Track operational outflows and vendor payments", searchPlaceholder: "Search description, vendor, ref...", onSearch: v => { search = v.trim(); page = 1; load(); } });
+      const [cats, meta] = await Promise.all([HF.api("/api/expenses/categories"), HF.api("/api/fees/meta")]);
+      cats.forEach(c => {
+        document.getElementById("eCat").insertAdjacentHTML("beforeend", `<option value="${HF.esc(c)}">${HF.esc(c)}</option>`);
+        document.getElementById("fCat").insertAdjacentHTML("beforeend", `<option value="${HF.esc(c)}">${HF.esc(c)}</option>`);
+      });
+      meta.hostels.forEach(h => document.getElementById("fHostel").insertAdjacentHTML("beforeend", `<option value="${h.id}">${HF.esc(h.name)}</option>`));
+
+      const now = new Date();
+      const firstDay = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+      document.getElementById("eStart").value = firstDay;
+      document.getElementById("eEnd").value = now.toISOString().slice(0, 10);
+      document.getElementById("fDate").value = now.toISOString().slice(0, 10);
+
+      async function load() {
+        const s = document.getElementById("eStart").value, e = document.getElementById("eEnd").value, cat = document.getElementById("eCat").value;
+        const q = new URLSearchParams({ page, page_size: 12 });
+        if (s) q.set("start_date", s);
+        if (e) q.set("end_date", e);
+        if (cat) q.set("category", cat);
+        if (search) q.set("search", search);
+        const [data, catData] = await Promise.all([
+          HF.api(`/api/expenses?${q.toString()}`),
+          HF.api(`/api/reports/expenses-by-category?start_date=${s}&end_date=${e}`),
+        ]);
+        document.getElementById("expMeta").textContent = `${data.total} active expense record(s)`;
+        document.getElementById("expTotal").textContent = HF.formatINR(data.total_amount, 2);
+        document.getElementById("expPageInfo").textContent = `Page ${data.page} of ${data.total_pages}`;
+        document.getElementById("expPrev").disabled = data.page <= 1;
+        document.getElementById("expNext").disabled = data.page >= data.total_pages;
+
+        const body = document.getElementById("expBody");
+        body.innerHTML = data.items.length ? data.items.map(r => `
+          <tr>
+            <td style="white-space:nowrap">${HF.formatDate(r.expense_date)}</td>
+            <td><span class="badge badge-neutral">${HF.esc(r.category)}</span></td>
+            <td><strong>${HF.esc(r.description)}</strong><div class="student-sub">${HF.esc(r.hostel_name)}</div></td>
+            <td>${HF.esc(r.vendor_name)}</td>
+            <td><div>${HF.esc(r.payment_mode.replace("_", " "))}</div><div class="student-sub">${HF.esc(r.reference_number)}</div></td>
+            <td class="num" style="font-weight:700">${HF.formatINR(r.amount, 2)}</td>
+            <td><button class="btn btn-secondary btn-sm btn-rev" style="color:var(--danger)" data-id="${r.id}">Reverse</button></td>
+          </tr>`).join("") : `<tr><td colspan="7" class="empty-state">No expenses match your filters.</td></tr>`;
+
+        body.querySelectorAll(".btn-rev").forEach(b => b.addEventListener("click", async () => {
+          const reason = prompt("Enter reversal reason (preserved in audit trail):");
+          if (!reason || reason.trim().length < 4) return;
+          await HF.api(`/api/expenses/${b.dataset.id}/reverse`, { method: "POST", body: { reason } });
+          HF.toast("Expense reversed.", "warning");
+          load();
+        }));
+
+        const pal = ["#1A73E8", "#3B82F6", "#60A5FA", "#93C5FD", "#BFDBFE", "#0D3B8E", "#64748B"];
+        document.getElementById("catBars").innerHTML = catData.categories.map((c, i) => `
+          <div class="progress-row">
+            <div class="progress-row-head">
+              <span class="progress-row-label"><span class="dot" style="background:${pal[i % pal.length]}"></span>${HF.esc(c.category)}</span>
+              <span class="progress-row-right"><span class="progress-row-amt">${HF.formatINR(c.amount, 0)}</span><span class="progress-row-pct">${c.percentage.toFixed(0)}%</span></span>
+            </div>
+            <div class="slim-track"><div class="slim-fill" style="width:${c.percentage}%;background:${pal[i % pal.length]}"></div></div>
+          </div>`).join("") || `<div class="empty-state">No data in range.</div>`;
+      }
+
+      ["eCat", "eStart", "eEnd"].forEach(id => document.getElementById(id).addEventListener("change", () => { page = 1; load(); }));
+      document.getElementById("expPrev").addEventListener("click", () => { if (page > 1) { page--; load(); } });
+      document.getElementById("expNext").addEventListener("click", () => { page++; load(); });
+      document.getElementById("btnAddExp").addEventListener("click", () => HF.openModal("modalExp"));
+      document.getElementById("expForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await HF.api("/api/expenses", { method: "POST", body: {
+            category: document.getElementById("fCat").value,
+            amount: document.getElementById("fAmt").value,
+            description: document.getElementById("fDesc").value,
+            expense_date: document.getElementById("fDate").value,
+            payment_mode: document.getElementById("fMode").value,
+            vendor_name: document.getElementById("fVendor").value || null,
+            reference_number: document.getElementById("fRef").value || null,
+            hostel_id: document.getElementById("fHostel").value ? Number(document.getElementById("fHostel").value) : null,
+          }});
+          HF.toast("Expense recorded.", "success");
+          HF.closeModal("modalExp");
+          document.getElementById("expForm").reset();
+          document.getElementById("fDate").value = now.toISOString().slice(0, 10);
+          load();
+        } catch (err) { HF.toast(err.message, "error"); }
+      });
+      load();
+    })();
+  </script>
+</body>
+</html>

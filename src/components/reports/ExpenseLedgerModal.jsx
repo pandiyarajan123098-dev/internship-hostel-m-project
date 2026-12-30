@@ -83,8 +83,8 @@ export default function ExpenseLedgerModal({ open, onClose, onChanged }) {
         </div>
       </form>
 
-      <div className="hf-table-wrap rounded-3 border">
-        <table className="hf-table">
+      <div className="ta-table-wrap">
+        <table className="table ta-table hf-fee-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -92,7 +92,7 @@ export default function ExpenseLedgerModal({ open, onClose, onChanged }) {
               <th>Description</th>
               <th className="text-end">Amount</th>
               <th>Status</th>
-              <th>Action</th>
+              <th className="text-end">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -104,11 +104,11 @@ export default function ExpenseLedgerModal({ open, onClose, onChanged }) {
                   <div className="fw-medium">{ex.description}</div>
                   <div className="text-muted" style={{ fontSize: '0.7rem' }}>{ex.vendor || '-'} · {ex.ref || ex.mode}</div>
                 </td>
-                <td className="text-end fw-semibold hf-tabular text-nowrap">{formatINR(ex.amount, 2)}</td>
+                <td className="text-end fw-semibold ta-tabular text-nowrap">{formatINR(ex.amount, 2)}</td>
                 <td><StatusBadge status={ex.status} /></td>
-                <td>
+                <td className="text-end">
                   {ex.status === 'ACTIVE' && (
-                    <button type="button" onClick={() => handleReverse(ex.id)} className="hf-btn-xs text-danger">
+                    <button type="button" onClick={() => handleReverse(ex.id)} className="btn btn-sm btn-ta-outline text-danger py-1 px-2" style={{ fontSize: '0.75rem' }}>
                       Reverse
                     </button>
                   )}

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fee Management — HostelFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="hfSidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="hfTopbar"></header>
+
+      <main class="content">
+        <!-- Top Hero Row matching Fee Management Reference -->
+        <section class="top-hero-grid" aria-label="Primary Fee KPIs">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Expected</div>
+                <span class="kpi-sub-hint">Total Fees Assigned</span>
+              </div>
+              <div id="ringAssigned"></div>
+            </div>
+            <div class="kpi-value" id="kpiAssigned">₹0</div>
+            <div class="kpi-meta" id="kpiTotalStudentsMeta">0 students</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Collected</div>
+                <span class="kpi-sub-hint">Actual Payments Received</span>
+              </div>
+              <div id="ringCollected"></div>
+            </div>
+            <div class="kpi-value" id="kpiCollected">₹0</div>
+            <div class="kpi-meta positive" id="kpiCollectionPctMeta">0.0% collected</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Partially Paid</div>
+                <span class="kpi-sub-hint">Remaining Due Balance</span>
+              </div>
+              <div id="ringPartial"></div>
+            </div>
+            <div class="kpi-value" id="kpiPartialAmt">₹0</div>
+            <div class="kpi-meta warning" id="kpiPartialCountMeta">0 students</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Pending</div>
+                <span class="kpi-sub-hint">Total Outstanding Amount</span>
+              </div>
+              <div id="ringPending"></div>
+            </div>
+            <div class="kpi-value" id="kpiPendingAmt">₹0</div>
+            <div class="kpi-meta danger" id="kpiOverdueCountMeta">0 overdue</div>
+          </div>
+
+          <div class="action-tile-pair">
+            <button type="button" class="action-tile" id="btnOpenGenerate">
+              <span id="iconTileGen"></span>
+              <span>Generate Fee<br/>Charge</span>
+            </button>
+            <button type="button" class="action-tile" id="btnOpenQuickPay">
+              <span id="iconTilePay"></span>
+              <span>Record<br/>Payment</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Dual Progress Visualization (Strictly Separating Student Completion vs Money Collection) -->
+        <section class="progress-pair-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Student Payment Completion</h2>
+                <p class="card-subtitle">Calculated strictly by student count (Fully Paid ÷ Total Students)</p>
+              </div>
+              <button class="btn btn-secondary btn-sm no-print" id="btnSendReminders">Send Due Reminders</button>
+            </div>
+            <div class="ring-panel">
+              <div id="bigCompletionRing"></div>
+              <div class="ring-legend-grid">
+                <div class="ring-legend-item">
+                  <div class="ring-legend-top"><span class="dot green"></span>Fully Paid Students</div>
+                  <div class="ring-legend-val" id="cntFullyPaid">0</div>
+                </div>
+                <div class="ring-legend-item">
+                  <div class="ring-legend-top"><span class="dot amber"></span>Partially Paid Students</div>
+                  <div class="ring-legend-val" id="cntPartialPaid">0</div>
+                </div>
+                <div class="ring-legend-item">
+                  <div class="ring-legend-top"><span class="dot blue"></span>Unpaid Students</div>
+                  <div class="ring-legend-val" id="cntUnpaid">0</div>
+                </div>
+                <div class="ring-legend-item">
+                  <div class="ring-legend-top"><span class="dot red"></span>Overdue Students</div>
+                  <div class="ring-legend-val" id="cntOverdue">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Money Collection Progress</h2>
+                  <p class="card-subtitle">Collected Amount ÷ Total Net Assigned Fees</p>
+                </div>
+                <span class="badge badge-paid" id="collectionPctBadge">0.0%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">
+                <div>
+                  <div style="font-size:12px;color:var(--text-secondary)">Collected So Far</div>
+                  <div style="font-size:22px;font-weight:700;color:var(--success)" id="colBarPaid">₹0</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-size:12px;color:var(--text-secondary)">Total Assigned</div>
+                  <div style="font-size:18px;font-weight:700;color:var(--text-main)" id="colBarTotal">₹0</div>
+                </div>
+              </div>
+              <div class="collection-bar-track">
+                <div class="collection-bar-fill green" id="colBarFill" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="secondary-kpi-strip" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+              <div class="mini-stat" style="padding:10px 12px;background:var(--bg-main)">
+                <div>
+                  <div class="mini-stat-label">Total Students</div>
+                  <div class="mini-stat-val" id="miniTotalStudents">0</div>
+                </div>
+              </div>
+              <div class="mini-stat" style="padding:10px 12px;background:var(--bg-main)">
+                <div>
+                  <div class="mini-stat-label">Total Pending</div>
+                  <div class="mini-stat-val" style="color:var(--danger)" id="miniTotalPending">₹0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filter Toolbar matching reference -->
+        <section class="filter-bar no-print">
+          <div class="filter-group">
+            <select id="fPeriod" class="select-pill" aria-label="Billing Month"></select>
+            <select id="fHostel" class="select-pill" aria-label="Hostel"><option value="">All Hostels</option></select>
+            <select id="fDept" class="select-pill" aria-label="Department"><option value="">All Departments</option></select>
+            <select id="fYear" class="select-pill" aria-label="Year"><option value="">All Years</option></select>
+            <select id="fStatus" class="select-pill" aria-label="Payment Status">
+              <option value="">All Statuses</option>
+              <option value="PAID">Paid</option>
+              <option value="PARTIALLY_PAID">Partially Paid</option>
+              <option value="PENDING">Pending</option>
+              <option value="OVERDUE">Overdue</option>
+              <option value="UNPAID">Unpaid (All)</option>
+            </select>
+            <select id="fSort" class="select-pill" aria-label="Sort by">
+              <option value="pending_desc">Sort: Highest Pending</option>
+              <option value="pending_asc">Sort: Lowest Pending</option>
+              <option value="due_asc">Sort: Earliest Due Date</option>
+              <option value="due_desc">Sort: Latest Due Date</option>
+              <option value="name_asc">Sort: Name (A–Z)</option>
+              <option value="id_asc">Sort: Student ID</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <a href="/fee-structures" class="btn btn-secondary">Configure Fees</a>
+            <button type="button" class="btn btn-secondary" id="btnExportLedger">Export CSV</button>
+          </div>
+        </section>
+
+        <!-- Main Split: Student Fee Ledger + Printable Payment Receipt Preview -->
+        <section class="ledger-receipt-grid">
+          <div class="card" style="padding:18px 0 14px">
+            <div class="card-header" style="padding:0 20px">
+              <div>
+                <h2 class="card-title">Student Fee Ledger</h2>
+                <p class="card-subtitle" id="ledgerMeta">Loading student records…</p>
+              </div>
+              <span class="badge badge-neutral" id="ledgerPeriodBadge">-</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Dept / Year</th>
+                    <th>Room / Hostel</th>
+                    <th class="num">Total Fee</th>
+                    <th class="num">Paid Amount</th>
+                    <th class="num">Pending</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerBody">
+                  <tr><td colspan="9" class="loading-state">Loading ledger…</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pagination" style="padding:14px 20px 0">
+              <span id="pageInfo">Page 1 of 1</span>
+              <div class="pagination-btns">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnPrevPage">Previous</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnNextPage">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Printable Payment Receipt Preview Panel -->
+          <aside class="receipt-panel">
+            <h3 class="receipt-panel-title">Printable Payment Receipt</h3>
+            <div class="receipt-sheet" id="receiptPreviewBox">
+              <div class="empty-state" style="padding:28px 8px">
+                Select any paid student or record a payment to preview an official receipt.
+              </div>
+            </div>
+            <div class="receipt-actions">
+              <button type="button" class="btn btn-primary btn-block" id="btnPrintReceipt" disabled>Print Receipt</button>
+              <button type="button" class="btn btn-secondary btn-block" id="btnDownloadReceiptPdf" disabled>Download PDF</button>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: Generate Student Fees -->
+  <div class="modal-backdrop" id="modalGenerate">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3>Generate Student Fee Charges</h3>
+        <button class="modal-close" onclick="HF.closeModal('modalGenerate')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="genYear">Billing Year</label>
+            <input type="number" id="genYear" class="input" min="2020" max="2035" />
+          </div>
+          <div class="form-field">
+            <label for="genMonth">Billing Month</label>
+            <select id="genMonth" class="input">
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="genScope">Target Scope</label>
+            <select id="genScope" class="input">
+              <option value="ALL">Entire Active Hostel (All Students)</option>
+              <option value="HOSTEL">Specific Hostel Block</option>
+              <option value="YEAR">Specific Academic Year</option>
+              <option value="STUDENTS">Specific Student(s)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="genDueDate">Payment Due Date</label>
+            <input type="date" id="genDueDate" class="input" />
+          </div>
+          <div class="form-field" id="genHostelWrap" style="display:none">
+            <label for="genHostel">Hostel Block</label>
+            <select id="genHostel" class="input"></select>
+          </div>
+          <div class="form-field" id="genAcadYearWrap" style="display:none">
+            <label for="genAcadYear">Academic Year</label>
+            <select id="genAcadYear" class="input"></select>
+          </div>
+          <div class="form-field full" id="genStudentsWrap" style="display:none">
+            <label for="genStudentIds">Student IDs (search &amp; pick)</label>
+            <input type="text" id="genStudentSearch" class="input" placeholder="Type name or STU-code to select…" />
+            <div id="genStudentPickList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+          </div>
+          <div class="form-field full">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer">
+              <input type="checkbox" id="genNotify" checked />
+              Send "New Fee Generated" notification to students (deduplicated)
+            </label>
+          </div>
+        </div>
+        <div id="genPreviewBox" style="display:none"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="HF.closeModal('modalGenerate')">Cancel</button>
+        <button class="btn btn-secondary" id="btnPreviewGenerate">Preview Summary</button>
+        <button class="btn btn-primary" id="btnConfirmGenerate" disabled>Confirm &amp; Generate Fees</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Record Payment -->
+  <div class="modal-backdrop" id="modalPayment">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Record Student Payment</h3>
+        <button class="modal-close" onclick="HF.closeModal('modalPayment')">&times;</button>
+      </div>
+      <form id="paymentForm">
+        <div class="modal-body">
+          <div id="payPickerWrap" class="form-field" style="display:none">
+            <label for="payQuickSearch">Find Student with Pending Balance</label>
+            <input type="text" id="payQuickSearch" class="input" placeholder="Search STU-1001 or student name…" />
+            <div id="payQuickResults" style="display:flex;flex-direction:column;gap:4px;max-height:140px;overflow-y:auto"></div>
+          </div>
+          <div class="info-banner" id="paySummaryBanner" style="display:none"></div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="payStudentCode">Student ID</label>
+              <input type="text" id="payStudentCode" class="input" readonly />
+            </div>
+            <div class="form-field">
+              <label for="payPeriod">Billing Period</label>
+              <input type="text" id="payPeriod" class="input" readonly />
+            </div>
+            <div class="form-field">
+              <label for="payAmount">Payment Amount (₹)</label>
+              <input type="number" step="0.01" min="0.01" id="payAmount" class="input" required />
+            </div>
+            <div class="form-field">
+              <label for="payDate">Payment Date</label>
+              <input type="date" id="payDate" class="input" required />
+            </div>
+            <div class="form-field">
+              <label for="payMode">Payment Mode</label>
+              <select id="payMode" class="input">
+                <option value="UPI">UPI</option>
+                <option value="BANK_TRANSFER">Bank Transfer</option>
+                <option value="CARD">Card</option>
+                <option value="CASH">Cash</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="payRef">Transaction / Reference No.</label>
+              <input type="text" id="payRef" class="input" placeholder="UTR / UPI Ref (optional for Cash)" />
+            </div>
+            <div class="form-field full">
+              <label for="payNotes">Notes</label>
+              <input type="text" id="payNotes" class="input" placeholder="Optional counter note…" />
+            </div>
+          </div>
+          <div id="payErrBox" class="danger-banner" style="display:none"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="HF.closeModal('modalPayment')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitPayment">Save Payment &amp; Issue Receipt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Student Fee Details & Financial Ledger -->
+  <div class="modal-backdrop" id="modalStudentLedger">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <h3 id="slTitle">Student Financial Ledger</h3>
+        <button class="modal-close" onclick="HF.closeModal('modalStudentLedger')">&times;</button>
+      </div>
+      <div class="modal-body" id="slBody">
+        <div class="loading-state">Loading student ledger…</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="HF.closeModal('modalStudentLedger')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/icons.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/layout.js"></script>
+  <script src="/static/js/fees.js"></script>
+</body>
+</html>

@@ -1,17 +1,18 @@
 import React from 'react';
 
-const MAP = {
-  PAID: { label: 'Paid', cls: 'hf-badge-paid' },
-  ACTIVE: { label: 'Completed', cls: 'hf-badge-paid' },
-  PARTIALLY_PAID: { label: 'Partially Paid', cls: 'hf-badge-partial' },
-  PENDING: { label: 'Pending', cls: 'hf-badge-danger' },
-  OVERDUE: { label: 'Overdue', cls: 'hf-badge-danger' },
-  REVERSED: { label: 'Reversed', cls: 'hf-badge-danger' },
-  RESTRICTED: { label: 'Restricted', cls: 'hf-badge-danger' },
+// Reuses pandi-fmsg's native TailAdmin .ta-pill status badges verbatim
+const STATUS_MAP = {
+  PAID: { label: 'Paid', cls: 'ta-pill-success' },
+  ACTIVE: { label: 'Completed', cls: 'ta-pill-success' },
+  PARTIALLY_PAID: { label: 'Partially Paid', cls: 'ta-pill-warning' },
+  PENDING: { label: 'Pending', cls: 'ta-pill-danger' },
+  OVERDUE: { label: 'Overdue', cls: 'ta-pill-danger' },
+  REVERSED: { label: 'Reversed', cls: 'ta-pill-danger' },
+  RESTRICTED: { label: 'Restricted', cls: 'ta-pill-danger' },
 };
 
 export default function StatusBadge({ status }) {
   const key = String(status || '').toUpperCase();
-  const cfg = MAP[key] || { label: status || '-', cls: 'hf-badge-neutral' };
-  return <span className={`hf-badge ${cfg.cls}`}>{cfg.label}</span>;
+  const cfg = STATUS_MAP[key] || { label: status || '-', cls: 'ta-pill-neutral' };
+  return <span className={`ta-pill ${cfg.cls} text-nowrap`}>{cfg.label}</span>;
 }

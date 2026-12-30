@@ -153,8 +153,8 @@ export default function FeeStructuresModal({ open, onClose, onNotify }) {
         </div>
       </form>
 
-      <div className="hf-table-wrap rounded-3 border">
-        <table className="hf-table">
+      <div className="ta-table-wrap">
+        <table className="table ta-table hf-fee-table">
           <thead>
             <tr>
               <th>Name</th>
@@ -162,7 +162,7 @@ export default function FeeStructuresModal({ open, onClose, onNotify }) {
               <th>Frequency</th>
               <th className="text-end">Amount</th>
               <th>Effective</th>
-              <th>Action</th>
+              <th className="text-end">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -176,10 +176,10 @@ export default function FeeStructuresModal({ open, onClose, onNotify }) {
                 </td>
                 <td>{s.feeTypeName}</td>
                 <td>{s.frequency}</td>
-                <td className="text-end fw-bold hf-tabular">{formatINR(s.amount, 2)}</td>
+                <td className="text-end fw-bold ta-tabular">{formatINR(s.amount, 2)}</td>
                 <td className="text-nowrap">{formatDate(s.effectiveFrom)}</td>
-                <td>
-                  <button type="button" onClick={() => startEdit(s)} className="hf-btn-xs">
+                <td className="text-end">
+                  <button type="button" onClick={() => startEdit(s)} className="btn btn-sm btn-ta-outline py-1 px-2" style={{ fontSize: '0.75rem' }}>
                     Edit
                   </button>
                 </td>
