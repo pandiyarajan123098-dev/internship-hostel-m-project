@@ -1,0 +1,202 @@
+/* Student Dashboard specific styles — reuses Dashboard.css tokens */
+
+.stu-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stu-info-box {
+  padding: 12px 14px;
+  border-radius: var(--hms-radius-md);
+  background-color: #f8fafc;
+  border: 1px solid var(--hms-border);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.stu-info-box:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.stu-info-label {
+  font-size: 0.76rem;
+  color: var(--hms-text-secondary);
+  margin-bottom: 3px;
+}
+
+.stu-info-val {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--hms-navy);
+}
+
+.stu-roommates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stu-roommate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background-color: #f8fafc;
+  border: 1px solid var(--hms-border);
+  font-size: 0.84rem;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.stu-roommate-row:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.stu-fee-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stu-fee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--hms-radius-md);
+  background-color: #f8fafc;
+  border: 1px solid var(--hms-border);
+  font-size: 0.86rem;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.stu-fee-row:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.stu-meal-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stu-meal-card {
+  padding: 14px 16px;
+  border-radius: var(--hms-radius-md);
+  background-color: #f8fafc;
+  border: 1px solid var(--hms-border);
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.stu-meal-card:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+}
+
+.stu-meal-time {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hms-primary);
+  margin-bottom: 6px;
+}
+
+.stu-meal-items {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--hms-navy);
+  line-height: 1.45;
+}
+
+.stu-complaint-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stu-input {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--hms-border);
+  font-size: 0.84rem;
+  color: var(--hms-navy);
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.stu-input:focus {
+  border-color: var(--hms-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.stu-btn-primary {
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: none;
+  background-color: var(--hms-primary);
+  color: #ffffff;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, transform 150ms ease, opacity 160ms ease;
+}
+
+.stu-btn-primary:hover:not(:disabled) {
+  background-color: var(--hms-primary-hover);
+}
+
+.stu-btn-primary:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.stu-btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.stu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stu-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--hms-radius-md);
+  background-color: #f8fafc;
+  border: 1px solid var(--hms-border);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.stu-list-item:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+  .stu-meal-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .stu-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stu-complaint-form {
+    flex-direction: column;
+  }
+}

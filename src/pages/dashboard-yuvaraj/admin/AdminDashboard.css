@@ -1,0 +1,183 @@
+/* Admin Dashboard specific styles */
+
+.admin-fee-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.admin-donut-wrap {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  flex-shrink: 0;
+}
+
+.admin-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.admin-donut-pct {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--hms-navy);
+  line-height: 1.1;
+}
+
+.admin-donut-sub {
+  font-size: 0.78rem;
+  color: var(--hms-text-secondary);
+  margin-top: 2px;
+}
+
+.admin-fee-legend {
+  flex: 1;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-fee-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-fee-legend-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.88rem;
+  color: var(--hms-text-secondary);
+  font-weight: 500;
+}
+
+.admin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.admin-fee-legend-val {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--hms-navy);
+}
+
+/* Pending Complaints Card */
+.admin-complaints-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-complaints-count {
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--hms-navy);
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+
+/* Food Overview Card */
+.admin-food-select {
+  border: 1px solid var(--hms-border);
+  background-color: #ffffff;
+  color: var(--hms-navy);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.admin-food-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+.admin-food-metric {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-food-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--hms-green-soft);
+  color: var(--hms-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-food-divider {
+  width: 1px;
+  height: 42px;
+  background-color: var(--hms-border);
+}
+
+.admin-food-menu-block {
+  flex: 1;
+  min-width: 160px;
+}
+
+.admin-food-label {
+  font-size: 0.78rem;
+  color: var(--hms-text-secondary);
+  margin-bottom: 3px;
+}
+
+.admin-food-value-lg {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--hms-navy);
+  line-height: 1.15;
+}
+
+.admin-food-menu-text {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--hms-navy);
+}
+
+.admin-food-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .admin-fee-body {
+    justify-content: center;
+  }
+
+  .admin-food-divider {
+    display: none;
+  }
+}

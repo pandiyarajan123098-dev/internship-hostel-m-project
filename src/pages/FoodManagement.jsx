@@ -10,6 +10,7 @@ import FoodItemsCard from '../components/FoodItemsCard';
 import MealSchedule from '../components/MealSchedule';
 import RoleLogin from '../components/RoleLogin';
 import StudentFoodDashboard from '../components/StudentFoodDashboard';
+import RoleDashboardRouter from './dashboard-yuvaraj/RoleDashboardRouter';
 import {
   DailyMenuModal,
   WeeklyPlannerModal,
@@ -467,6 +468,7 @@ export default function FoodManagement() {
       : 'CodeSpark Smart Hostel Management System';
 
   const isFoodPage = activeNav === 'food-management';
+  const isDashboardPage = activeNav === 'dashboard';
 
   return (
     <div className="ta-shell">
@@ -497,7 +499,13 @@ export default function FoodManagement() {
 
         <main className="ta-content ta-scrollbar">
           <div className="container-fluid px-0" style={{ maxWidth: '1440px' }}>
-            {!isFoodPage ? (
+            {isDashboardPage ? (
+              <RoleDashboardRouter
+                userRole={currentUser.role}
+                userName={currentUser.name}
+                onNavigate={setActiveNav}
+              />
+            ) : !isFoodPage ? (
               <div className="ta-card text-center py-5">
                 <h2 className="h5 fw-semibold text-dark mb-2">{headerTitle}</h2>
                 <p className="text-muted small mb-4">
