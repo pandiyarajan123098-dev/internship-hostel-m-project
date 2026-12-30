@@ -49,6 +49,7 @@ export function AllocateBedModal({
   onClose,
   initialRoomId,
   initialBedId,
+  initialStudentId,
   buildings,
   floors,
   rooms,
@@ -65,7 +66,14 @@ export function AllocateBedModal({
   useEffect(() => {
     if (!isOpen) return;
     setError('');
-    setStudentId(unassignedStudents[0]?.id || '');
+    if (
+      initialStudentId &&
+      unassignedStudents.some((s) => s.id === initialStudentId)
+    ) {
+      setStudentId(initialStudentId);
+    } else {
+      setStudentId(unassignedStudents[0]?.id || '');
+    }
 
     const availableBeds = beds.filter((b) => b.status === BED_STATUS.AVAILABLE);
     if (initialBedId && availableBeds.some((b) => b.id === initialBedId)) {
@@ -82,7 +90,7 @@ export function AllocateBedModal({
       setBedId(firstBed?.id || '');
     }
     setStartDate(new Date().toISOString().slice(0, 10));
-  }, [isOpen, initialRoomId, initialBedId, beds, unassignedStudents]);
+  }, [isOpen, initialRoomId, initialBedId, initialStudentId, beds, unassignedStudents]);
 
   const roomsWithAvailable = rooms.filter((r) =>
     beds.some((b) => b.roomId === r.id && b.status === BED_STATUS.AVAILABLE)
@@ -113,7 +121,7 @@ export function AllocateBedModal({
 
   return (
     <ModalFrame isOpen={isOpen} title="Assign Bed to Student" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+      <form onSubmit={handleSubmit} noValidate className="d-flex flex-column gap-3">
         {error && (
           <div className="alert alert-danger py-2 px-3 small mb-0" role="alert">
             {error}
@@ -262,152 +270,217 @@ export function BedDetailModal({
     setReleaseAsMaintenance(false);
   }, [isOpen, availableBeds]);
 
-  if (!bed || !room) return null;
+  if (!isOpen || !bed || !room) return null;
+
+  const statusBadgeStyle = {
+    [BED_STATUS.AVAILABLE]: { bg: '#dcfce7', color: '#15803d' },
+    [BED_STATUS.OCCUPIED]: { bg: '#dbeafe', color: '#1d4ed8' },
+    [BED_STATUS.RESERVED]: { bg: '#fef3c7', color: '#b45309' },
+    [BED_STATUS.MAINTENANCE]: { bg: '#fee2e2', color: '#b91c1c' },
+  }[bed.status] || { bg: '#f1f5f9', color: '#475467' };
 
   return (
-    <ModalFrame
-      isOpen={isOpen}
-      title={`Room ${room.roomNumber} • Bed ${bed.bedNumber}`}
-      onClose={onClose}
-      maxWidth="500px"
+    <div
+      className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bed Details Side Panel"
+      style={{ backgroundColor: 'rgba(16, 24, 40, 0.45)', zIndex: 1080 }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="d-flex flex-column gap-3">
-        <div className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
-          <div>
-            <div className="small fw-semibold text-dark">
-              {buildingName} &bull; {floorName}
-            </div>
-            <div className="text-muted" style={{ fontSize: '0.78rem' }}>
-              {room.roomType} &bull; ₹{Number(room.monthlyRent).toLocaleString('en-IN')}/mo
-            </div>
+      <aside
+        className="bg-white h-100 shadow-lg d-flex flex-column ta-scrollbar"
+        style={{
+          width: '100%',
+          maxWidth: '420px',
+          overflowY: 'auto',
+          borderLeft: '1px solid var(--ta-border)',
+        }}
+      >
+        {/* Top Header */}
+        <div className="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+          <div className="d-flex align-items-center gap-2">
+            <span className="fw-bold text-dark">Bed Details</span>
+            <span
+              className="px-2 py-0 rounded-pill fw-semibold"
+              style={{
+                fontSize: '0.72rem',
+                lineHeight: '22px',
+                backgroundColor: statusBadgeStyle.bg,
+                color: statusBadgeStyle.color,
+              }}
+            >
+              {bed.status}
+            </span>
           </div>
-          <span className="badge rounded-pill text-bg-primary">{bed.status}</span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-sm btn-light p-1"
+            aria-label="Close side panel"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        {bed.status === BED_STATUS.OCCUPIED && student ? (
-          <>
-            <div className="p-3 rounded-3 border">
-              <div className="text-muted mb-1" style={{ fontSize: '0.74rem' }}>
-                CURRENT OCCUPANT
-              </div>
-              <div className="fw-semibold text-dark">{student.name}</div>
-              <div className="small text-muted">
-                {student.studentCode} &bull; {student.course}
-              </div>
-              <div className="small text-muted mt-1">
-                Phone: {student.phone} &bull; Since {formatDisplayDate(bed.startDate)}
-              </div>
-            </div>
+        {/* Body */}
+        <div className="p-4 d-flex flex-column gap-4 flex-grow-1">
+          <div>
+            <h3 className="h4 fw-bold text-dark mb-0">
+              Room {room.roomNumber} &bull; Bed {bed.bedNumber}
+            </h3>
+          </div>
 
-            {/* Transfer Bed */}
-            <div className="p-3 rounded-3 border">
-              <div className="small fw-semibold text-dark mb-2 d-flex align-items-center gap-1">
-                <ArrowRightLeft size={14} /> Transfer Student to Another Bed
+          {/* Clean Key-Value Spec Rows */}
+          <div className="border-top border-bottom">
+            <div className="d-flex align-items-center justify-content-between py-2 border-bottom small">
+              <span className="text-muted">Block</span>
+              <span className="fw-semibold text-dark">{buildingName}</span>
+            </div>
+            <div className="d-flex align-items-center justify-content-between py-2 border-bottom small">
+              <span className="text-muted">Floor</span>
+              <span className="fw-semibold text-dark">{floorName}</span>
+            </div>
+            <div className="d-flex align-items-center justify-content-between py-2 border-bottom small">
+              <span className="text-muted">Sharing</span>
+              <span className="fw-semibold text-dark">{room.roomType}</span>
+            </div>
+            <div className="d-flex align-items-center justify-content-between py-2 small">
+              <span className="text-muted">Monthly Rent</span>
+              <span className="fw-semibold text-dark ta-tabular">
+                ₹{Number(room.monthlyRent).toLocaleString('en-IN')}/mo
+              </span>
+            </div>
+          </div>
+
+          {bed.status === BED_STATUS.OCCUPIED && student ? (
+            <>
+              <div className="p-3 rounded-3 border bg-light">
+                <div className="text-muted mb-1 fw-semibold" style={{ fontSize: '0.72rem' }}>
+                  CURRENT OCCUPANT
+                </div>
+                <div className="fw-bold text-dark">{student.name}</div>
+                <div className="small text-muted">
+                  {student.studentCode} &bull; {student.course}
+                </div>
+                <div className="small text-muted mt-1">
+                  Phone: {student.phone} &bull; Since {formatDisplayDate(bed.startDate)}
+                </div>
               </div>
-              <div className="d-flex gap-2">
-                <select
-                  className="form-select form-select-sm"
-                  value={transferTargetBedId}
-                  onChange={(e) => setTransferTargetBedId(e.target.value)}
-                  disabled={availableBeds.length === 0}
-                >
-                  {availableBeds.length === 0 ? (
-                    <option value="">No available beds for transfer</option>
-                  ) : (
-                    availableBeds.map((ab) => {
-                      const targetRoom = roomsMap[ab.roomId];
-                      return (
-                        <option key={ab.id} value={ab.id}>
-                          Room {targetRoom?.roomNumber} • Bed {ab.bedNumber}
-                        </option>
-                      );
-                    })
-                  )}
-                </select>
+
+              {/* Transfer Bed */}
+              <div className="p-3 rounded-3 border">
+                <div className="small fw-semibold text-dark mb-2 d-flex align-items-center gap-1">
+                  <ArrowRightLeft size={14} /> Transfer Student to Another Bed
+                </div>
+                <div className="d-flex gap-2">
+                  <select
+                    className="form-select form-select-sm"
+                    value={transferTargetBedId}
+                    onChange={(e) => setTransferTargetBedId(e.target.value)}
+                    disabled={availableBeds.length === 0}
+                  >
+                    {availableBeds.length === 0 ? (
+                      <option value="">No available beds for transfer</option>
+                    ) : (
+                      availableBeds.map((ab) => {
+                        const targetRoom = roomsMap[ab.roomId];
+                        return (
+                          <option key={ab.id} value={ab.id}>
+                            Room {targetRoom?.roomNumber} • Bed {ab.bedNumber}
+                          </option>
+                        );
+                      })
+                    )}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!transferTargetBedId}
+                    onClick={() => onTransferBed(bed.id, transferTargetBedId)}
+                    className="btn btn-sm btn-ta-primary flex-shrink-0"
+                  >
+                    Transfer
+                  </button>
+                </div>
+              </div>
+
+              {/* Checkout / Release */}
+              <div className="p-3 rounded-3 border bg-light">
+                <div className="form-check mb-2">
+                  <input
+                    id="releaseMaintCheck"
+                    type="checkbox"
+                    className="form-check-input"
+                    checked={releaseAsMaintenance}
+                    onChange={(e) => setReleaseAsMaintenance(e.target.checked)}
+                  />
+                  <label htmlFor="releaseMaintCheck" className="form-check-label small text-muted">
+                    Mark bed as <strong>Under Maintenance</strong> after checkout for cleaning/repairs
+                  </label>
+                </div>
                 <button
                   type="button"
-                  disabled={!transferTargetBedId}
-                  onClick={() => onTransferBed(bed.id, transferTargetBedId)}
-                  className="btn btn-sm btn-ta-primary flex-shrink-0"
+                  onClick={() =>
+                    onCheckoutBed(
+                      bed.id,
+                      releaseAsMaintenance ? BED_STATUS.MAINTENANCE : BED_STATUS.AVAILABLE
+                    )
+                  }
+                  className="btn btn-sm btn-outline-danger w-100 rounded-pill py-2 d-inline-flex align-items-center justify-content-center gap-1 fw-semibold"
                 >
-                  Transfer
+                  <LogOut size={14} /> Check Out &amp; Release Bed
                 </button>
               </div>
-            </div>
+            </>
+          ) : (
+            <div className="d-flex flex-column gap-2">
+              <div className="small fw-bold text-dark mb-1">Available actions</div>
 
-            {/* Checkout / Release */}
-            <div className="p-3 rounded-3 border bg-light">
-              <div className="form-check mb-2">
-                <input
-                  id="releaseMaintCheck"
-                  type="checkbox"
-                  className="form-check-input"
-                  checked={releaseAsMaintenance}
-                  onChange={(e) => setReleaseAsMaintenance(e.target.checked)}
-                />
-                <label htmlFor="releaseMaintCheck" className="form-check-label small text-muted">
-                  Mark bed as <strong>Under Maintenance</strong> after checkout for cleaning/repairs
-                </label>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  onCheckoutBed(
-                    bed.id,
-                    releaseAsMaintenance ? BED_STATUS.MAINTENANCE : BED_STATUS.AVAILABLE
-                  )
-                }
-                className="btn btn-sm btn-outline-danger w-100 d-inline-flex align-items-center justify-content-center gap-1"
-              >
-                <LogOut size={14} /> Check Out &amp; Release Bed
-              </button>
-            </div>
-          </>
-        ) : (
-          <div className="d-flex flex-column gap-2">
-            {bed.status === BED_STATUS.AVAILABLE && (
-              <button
-                type="button"
-                onClick={() => onOpenAllocateForBed(room.id, bed.id)}
-                className="btn btn-sm btn-ta-primary py-2"
-              >
-                Allocate This Bed to a Student
-              </button>
-            )}
+              {bed.status === BED_STATUS.AVAILABLE && (
+                <button
+                  type="button"
+                  onClick={() => onOpenAllocateForBed(room.id, bed.id)}
+                  className="btn btn-success w-100 rounded-pill py-2 fw-semibold"
+                  style={{ backgroundColor: '#16a34a', borderColor: '#15803d' }}
+                >
+                  Allocate Student
+                </button>
+              )}
 
-            <div className="d-flex flex-wrap gap-2">
               {bed.status !== BED_STATUS.AVAILABLE && (
                 <button
                   type="button"
                   onClick={() => onChangeBedStatus(bed.id, BED_STATUS.AVAILABLE)}
-                  className="btn btn-sm btn-outline-success flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
+                  className="btn btn-outline-success w-100 rounded-pill py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-1"
                 >
-                  <CheckCircle2 size={14} /> Mark Available
+                  <CheckCircle2 size={15} /> Mark Available
                 </button>
               )}
               {bed.status !== BED_STATUS.RESERVED && (
                 <button
                   type="button"
                   onClick={() => onChangeBedStatus(bed.id, BED_STATUS.RESERVED)}
-                  className="btn btn-sm btn-outline-warning flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
+                  className="btn btn-outline-secondary w-100 rounded-pill py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-1"
                 >
-                  <Bookmark size={14} /> Mark Reserved
+                  <Bookmark size={15} /> Mark Reserved
                 </button>
               )}
               {bed.status !== BED_STATUS.MAINTENANCE && (
                 <button
                   type="button"
                   onClick={() => onChangeBedStatus(bed.id, BED_STATUS.MAINTENANCE)}
-                  className="btn btn-sm btn-outline-danger flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
+                  className="btn btn-outline-secondary w-100 rounded-pill py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-1"
                 >
-                  <Wrench size={14} /> Mark Maintenance
+                  <Wrench size={15} /> Mark for Maintenance
                 </button>
               )}
             </div>
-          </div>
-        )}
-      </div>
-    </ModalFrame>
+          )}
+        </div>
+      </aside>
+    </div>
   );
 }
 
@@ -457,6 +530,8 @@ export function RoomFormModal({
   }, [isOpen, editingRoom, defaultBuildingId, defaultFloorId, buildings, floors]);
 
   const availableFloors = floors.filter((f) => f.buildingId === buildingId);
+  const selectedTypePreset = ROOM_TYPES.find((t) => t.label === roomType);
+  const maxCapacity = selectedTypePreset?.defaultCapacity || 6;
 
   const toggleFacility = (fac) => {
     setFacilities((prev) =>
@@ -466,6 +541,10 @@ export function RoomFormModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!buildingId || !floorId) {
+      setError('Please select a valid Block and Floor.');
+      return;
+    }
     const trimmedNo = roomNumber.trim();
     if (!trimmedNo) {
       setError('Room number is required.');
@@ -481,8 +560,9 @@ export function RoomFormModal({
       setError(`Room "${trimmedNo}" already exists in this block.`);
       return;
     }
-    if (Number(capacity) < 1 || Number(capacity) > 10) {
-      setError('Capacity must be between 1 and 10 beds.');
+    const capNum = Number(capacity);
+    if (!Number.isInteger(capNum) || capNum < 1 || capNum > maxCapacity) {
+      setError(`Bed capacity for ${roomType} must be between 1 and ${maxCapacity}.`);
       return;
     }
     if (Number(monthlyRent) <= 0) {
@@ -508,7 +588,7 @@ export function RoomFormModal({
       title={editingRoom ? `Edit Room ${editingRoom.roomNumber}` : 'Add New Room'}
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+      <form onSubmit={handleSubmit} noValidate className="d-flex flex-column gap-3">
         {error && (
           <div className="alert alert-danger py-2 px-3 small mb-0" role="alert">
             {error}
@@ -571,9 +651,13 @@ export function RoomFormModal({
                 const label = e.target.value;
                 setRoomType(label);
                 const preset = ROOM_TYPES.find((t) => t.label === label);
-                if (preset && !editingRoom) {
-                  setCapacity(preset.defaultCapacity);
-                  setMonthlyRent(preset.defaultRent);
+                if (preset) {
+                  if (!editingRoom) {
+                    setCapacity(preset.defaultCapacity);
+                    setMonthlyRent(preset.defaultRent);
+                  } else if (Number(capacity) > preset.defaultCapacity) {
+                    setCapacity(preset.defaultCapacity);
+                  }
                 }
               }}
             >
@@ -589,13 +673,12 @@ export function RoomFormModal({
         <div className="row g-3">
           <div className="col-6">
             <label className="form-label small fw-semibold text-dark">
-              Bed Capacity {editingRoom ? '(Read-only)' : ''}
+              Bed Capacity (1–{maxCapacity})
             </label>
             <input
               type="number"
               min={1}
-              max={10}
-              disabled={Boolean(editingRoom)}
+              max={maxCapacity}
               className="form-control form-control-sm"
               value={capacity}
               onChange={(e) => setCapacity(e.target.value)}
@@ -605,8 +688,8 @@ export function RoomFormModal({
             <label className="form-label small fw-semibold text-dark">Monthly Rent (₹)</label>
             <input
               type="number"
-              min={500}
-              step={100}
+              min={1}
+              step={1}
               className="form-control form-control-sm"
               value={monthlyRent}
               onChange={(e) => setMonthlyRent(e.target.value)}

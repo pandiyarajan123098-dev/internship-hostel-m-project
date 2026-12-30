@@ -37,7 +37,7 @@ export default function Header({
 
   return (
     <header className="ta-header">
-      <div className="d-flex align-items-center gap-2 gap-sm-3 min-w-0 flex-grow-1">
+      <div className="d-flex align-items-center gap-2 gap-sm-3 min-w-0 flex-grow-1 overflow-hidden me-2">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
@@ -47,12 +47,12 @@ export default function Header({
           <Menu size={18} />
         </button>
 
-        <div className="min-w-0 flex-grow-1">
+        <div className="min-w-0 flex-grow-1 overflow-hidden">
           <h1 className="h5 fw-semibold mb-0 text-truncate text-dark">{title}</h1>
-          <div className="d-flex flex-wrap align-items-center gap-2 text-muted small">
-            <span className="text-truncate d-block">{subtitle}</span>
-            <span className="d-none d-sm-inline text-secondary">•</span>
-            <span className="d-none d-sm-inline">{currentDateDisplay}</span>
+          <div className="d-flex align-items-center gap-2 text-muted small min-w-0">
+            <span className="text-truncate">{subtitle}</span>
+            <span className="d-none d-sm-inline text-secondary flex-shrink-0">•</span>
+            <span className="d-none d-sm-inline flex-shrink-0">{currentDateDisplay}</span>
           </div>
         </div>
       </div>
@@ -147,29 +147,13 @@ export default function Header({
                     <span>Reset Sample Data</span>
                   </button>
                 )}
-                {['ADMIN', 'MANAGER', 'STUDENT']
-                  .filter((r) => r !== user.role)
-                  .map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        onSelectRole(r);
-                      }}
-                      className="btn btn-sm btn-light bg-transparent border-0 text-start d-flex align-items-center gap-2 px-2 py-2"
-                    >
-                      <ArrowLeftRight size={14} className="text-muted" />
-                      <span>Switch to {r.charAt(0) + r.slice(1).toLowerCase()}</span>
-                    </button>
-                  ))}
                 <button
                   type="button"
                   onClick={() => {
                     setProfileOpen(false);
                     onLogout();
                   }}
-                  className="btn btn-sm btn-light bg-transparent border-0 border-top rounded-0 text-start text-danger d-flex align-items-center gap-2 px-2 py-2 mt-1"
+                  className="btn btn-sm btn-light bg-transparent border-0 text-start text-danger d-flex align-items-center gap-2 px-2 py-2"
                 >
                   <LogOut size={14} />
                   <span>Sign Out</span>

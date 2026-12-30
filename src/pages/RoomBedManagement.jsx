@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, RotateCcw, LayoutGrid, List } from 'lucide-react';
+import { Search, RotateCcw } from 'lucide-react';
 import RoomSummaryCard from '../components/RoomSummaryCard';
 import RoomQuickActions from '../components/RoomQuickActions';
 import BedAvailabilityGrid from '../components/BedAvailabilityGrid';
 import BuildingFloorRoomGrid from '../components/BuildingFloorRoomGrid';
 import OccupancyChart from '../components/OccupancyChart';
-import RoomDirectoryTable from '../components/RoomDirectoryTable';
 import AllocationHistoryCard from '../components/AllocationHistoryCard';
 import AdminRevenueCard from '../components/AdminRevenueCard';
 import StudentRoomView from '../components/StudentRoomView';
@@ -47,7 +46,12 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modals
-  const [allocateModal, setAllocateModal] = useState({ open: false, roomId: null, bedId: null });
+  const [allocateModal, setAllocateModal] = useState({
+    open: false,
+    roomId: null,
+    bedId: null,
+    studentId: null,
+  });
   const [bedDetail, setBedDetail] = useState({ open: false, bedId: null, roomId: null });
   const [roomModal, setRoomModal] = useState({
     open: false,
@@ -55,7 +59,6 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
     defaultBuildingId: null,
     defaultFloorId: null,
   });
-  const [adminViewMode, setAdminViewMode] = useState('grid');
 
   useEffect(() => {
     try {
@@ -257,6 +260,49 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
 
   const handleSaveRoom = (payload) => {
     if (payload.id) {
+      const existingRoomBeds = bedsByRoom[payload.id] || [];
+      const occupiedInRoom = existingRoomBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
+
+      if (payload.capacity < occupiedInRoom) {
+        onShowToast?.(
+          `Room ${payload.roomNumber} has ${occupiedInRoom} occupied beds. Check out a student before reducing capacity.`,
+          true
+        );
+        return;
+      }
+
+      let updatedBedsForRoom = [...existingRoomBeds];
+      if (payload.capacity > existingRoomBeds.length) {
+        const existingNums = new Set(existingRoomBeds.map((b) => Number(b.bedNumber)));
+        let nextNum = 1;
+        while (updatedBedsForRoom.length < payload.capacity) {
+          while (existingNums.has(nextNum)) nextNum += 1;
+          existingNums.add(nextNum);
+          updatedBedsForRoom.push({
+            id: `bed-${payload.id}-${nextNum}-${Date.now()}`,
+            roomId: payload.id,
+            bedNumber: String(nextNum),
+            status: BED_STATUS.AVAILABLE,
+            studentId: null,
+            startDate: null,
+          });
+        }
+      } else if (payload.capacity < existingRoomBeds.length) {
+        // Remove unoccupied beds from the end until capacity matches
+        const toRemoveCount = existingRoomBeds.length - payload.capacity;
+        let removed = 0;
+        updatedBedsForRoom = [...existingRoomBeds]
+          .reverse()
+          .filter((b) => {
+            if (removed < toRemoveCount && b.status !== BED_STATUS.OCCUPIED) {
+              removed += 1;
+              return false;
+            }
+            return true;
+          })
+          .reverse();
+      }
+
       setData((prev) => ({
         ...prev,
         rooms: prev.rooms.map((r) =>
@@ -267,14 +313,25 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
                 floorId: payload.floorId,
                 roomNumber: payload.roomNumber,
                 roomType: payload.roomType,
+                capacity: payload.capacity,
                 monthlyRent: payload.monthlyRent,
                 facilities: payload.facilities,
               }
             : r
         ),
-        history: [appendHistory(`Updated Room ${payload.roomNumber} details`, 'Room'), ...prev.history],
+        beds: [
+          ...prev.beds.filter((b) => b.roomId !== payload.id),
+          ...updatedBedsForRoom,
+        ],
+        history: [
+          appendHistory(
+            `Updated Room ${payload.roomNumber} (${payload.capacity} beds)`,
+            'Room'
+          ),
+          ...prev.history,
+        ],
       }));
-      onShowToast?.(`Updated Room ${payload.roomNumber}.`);
+      onShowToast?.(`Updated Room ${payload.roomNumber} (${payload.capacity} beds).`);
     } else {
       const newRoomId = `rm-${Date.now()}`;
       const newRoom = {
@@ -304,6 +361,19 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
           ...prev.history,
         ],
       }));
+      // Ensure the newly created room is immediately visible
+      if (buildingFilter !== 'all' && buildingFilter !== payload.buildingId) {
+        setBuildingFilter(payload.buildingId);
+      }
+      if (floorFilter !== 'all' && floorFilter !== payload.floorId) {
+        setFloorFilter('all');
+      }
+      if (typeFilter !== 'all' && typeFilter !== payload.roomType) {
+        setTypeFilter('all');
+      }
+      if (searchQuery) {
+        setSearchQuery('');
+      }
       onShowToast?.(`Created Room ${payload.roomNumber} with ${payload.capacity} available beds.`);
     }
     setRoomModal({ open: false, editingRoom: null, defaultBuildingId: null, defaultFloorId: null });
@@ -404,10 +474,10 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
             <strong>Admin Monitor:</strong> Oversee hostel occupancy, block capacity, rent
             revenue, and configure rooms. Bed allocation is handled by the Warden.
           </div>
-          <div className="d-flex align-items-center gap-3 small fw-semibold text-dark">
-            <span>Blocks: {data.buildings.length}</span>
-            <span>Floors: {data.floors.length}</span>
-            <span style={{ color: 'var(--ta-brand)' }}>
+          <div className="d-flex flex-wrap align-items-center gap-3 small fw-semibold text-dark">
+            <span className="text-nowrap">Blocks: {data.buildings.length}</span>
+            <span className="text-nowrap">Floors: {data.floors.length}</span>
+            <span className="text-nowrap" style={{ color: 'var(--ta-brand)' }}>
               Occupied Rent: ₹{estimatedMonthlyRevenue.toLocaleString('en-IN')}/mo
             </span>
           </div>
@@ -422,10 +492,10 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
             <strong>Warden Room Allocator:</strong> View available rooms, allocate beds to
             students, transfer occupants, and update bed status.
           </div>
-          <div className="d-flex align-items-center gap-3 small fw-semibold text-dark">
-            <span>Available Beds: {availableCount}</span>
-            <span>Occupied: {occupiedCount}</span>
-            <span style={{ color: 'var(--ta-brand)' }}>
+          <div className="d-flex flex-wrap align-items-center gap-3 small fw-semibold text-dark">
+            <span className="text-nowrap">Available Beds: {availableCount}</span>
+            <span className="text-nowrap">Occupied: {occupiedCount}</span>
+            <span className="text-nowrap" style={{ color: 'var(--ta-brand)' }}>
               Pending Students: {unassignedStudents.length}
             </span>
           </div>
@@ -447,7 +517,14 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
             canAllocateBeds={canAllocateBeds}
             canManageRooms={canManageRooms}
             onAllocateBed={() => setAllocateModal({ open: true, roomId: null, bedId: null })}
-            onAddRoom={() => setRoomModal({ open: true, editingRoom: null })}
+            onAddRoom={() =>
+              setRoomModal({
+                open: true,
+                editingRoom: null,
+                defaultBuildingId: buildingFilter !== 'all' ? buildingFilter : null,
+                defaultFloorId: floorFilter !== 'all' ? floorFilter : null,
+              })
+            }
           />
         </div>
       </div>
@@ -508,7 +585,14 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
                 <button
                   key={stu.id}
                   type="button"
-                  onClick={() => setAllocateModal({ open: true, roomId: null, bedId: null })}
+                  onClick={() =>
+                    setAllocateModal({
+                      open: true,
+                      roomId: null,
+                      bedId: null,
+                      studentId: stu.id,
+                    })
+                  }
                   className="btn btn-sm px-2 py-0 rounded-pill fw-semibold"
                   style={{
                     backgroundColor: '#eff4ff',
@@ -611,94 +695,37 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
       </section>
 
       {isAdmin ? (
-        /* ADMIN VIEW: Full-width Building-Floor Grid (or Table) + Equal-height Revenue & Occupancy Row */
+        /* ADMIN VIEW: Full-width Building-Floor Grid (with all room, bed, rent & edit/delete info) + Revenue & Occupancy Row */
         <>
-          <div className="d-flex flex-column gap-3">
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-              <span className="small fw-medium text-muted">
-                {adminViewMode === 'grid'
-                  ? 'Click any room tile to edit, or use + Add Floor / + Add Room'
-                  : 'Configured rooms with live bed availability'}
-              </span>
-              <div
-                className="p-1 rounded-3 bg-white border d-inline-flex align-items-center gap-1 flex-shrink-0"
-                role="group"
-                aria-label="Admin Room View Mode"
-              >
-                <button
-                  type="button"
-                  onClick={() => setAdminViewMode('grid')}
-                  className={`btn btn-sm rounded-2 px-3 py-1 fw-semibold text-nowrap d-inline-flex align-items-center gap-1 ${
-                    adminViewMode === 'grid' ? 'btn-ta-primary' : 'btn-light bg-transparent border-0 text-muted'
-                  }`}
-                >
-                  <LayoutGrid size={14} />
-                  <span>Tile Grid</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAdminViewMode('table')}
-                  className={`btn btn-sm rounded-2 px-3 py-1 fw-semibold text-nowrap d-inline-flex align-items-center gap-1 ${
-                    adminViewMode === 'table' ? 'btn-ta-primary' : 'btn-light bg-transparent border-0 text-muted'
-                  }`}
-                >
-                  <List size={14} />
-                  <span>Table</span>
-                </button>
-              </div>
-            </div>
-
-            {adminViewMode === 'grid' ? (
-              <BuildingFloorRoomGrid
-                buildings={
-                  buildingFilter === 'all'
-                    ? data.buildings
-                    : data.buildings.filter((b) => b.id === buildingFilter)
-                }
-                floors={data.floors}
-                rooms={filteredRooms}
-                bedsByRoom={bedsByRoom}
-                canManageRooms={true}
-                onAddRoom={(bId, fId) =>
-                  setRoomModal({
-                    open: true,
-                    editingRoom: null,
-                    defaultBuildingId: bId,
-                    defaultFloorId: fId,
-                  })
-                }
-                onAddFloor={handleAddFloor}
-                onSelectRoom={(room) =>
-                  setRoomModal({
-                    open: true,
-                    editingRoom: room,
-                    defaultBuildingId: null,
-                    defaultFloorId: null,
-                  })
-                }
-              />
-            ) : (
-              <RoomDirectoryTable
-                rooms={filteredRooms}
-                bedsByRoom={bedsByRoom}
-                buildingsMap={buildingsMap}
-                floorsMap={floorsMap}
-                canAllocateBeds={false}
-                canManageRooms={true}
-                onSelectBed={() => {}}
-                onAllocateRoom={() => {}}
-                onEditRoom={(room) =>
-                  setRoomModal({
-                    open: true,
-                    editingRoom: room,
-                    defaultBuildingId: null,
-                    defaultFloorId: null,
-                  })
-                }
-                onDeleteRoom={handleDeleteRoom}
-              />
-            )}
-          </div>
+          <BuildingFloorRoomGrid
+            buildings={
+              buildingFilter === 'all'
+                ? data.buildings
+                : data.buildings.filter((b) => b.id === buildingFilter)
+            }
+            floors={data.floors}
+            rooms={filteredRooms}
+            bedsByRoom={bedsByRoom}
+            canManageRooms={true}
+            onAddRoom={(bId, fId) =>
+              setRoomModal({
+                open: true,
+                editingRoom: null,
+                defaultBuildingId: bId,
+                defaultFloorId: fId,
+              })
+            }
+            onAddFloor={handleAddFloor}
+            onSelectRoom={(room) =>
+              setRoomModal({
+                open: true,
+                editingRoom: room,
+                defaultBuildingId: null,
+                defaultFloorId: null,
+              })
+            }
+            onDeleteRoom={handleDeleteRoom}
+          />
 
           <div className="row g-4 align-items-stretch">
             <div className="col-12 col-xl-6">
@@ -722,52 +749,36 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
           </div>
         </>
       ) : (
-        /* WARDEN VIEW: Bed Availability Map + Occupancy (Row 2) and Room & Bed Directory + Allocation Log (Row 3) */
+        /* WARDEN VIEW: Full-width Bed Availability Map + Equal-height Occupancy & Allocation Log Row */
         <>
+          <BedAvailabilityGrid
+            rooms={filteredRooms}
+            bedsByRoom={bedsByRoom}
+            buildingsMap={buildingsMap}
+            floorsMap={floorsMap}
+            studentsMap={studentsMap}
+            canAllocateBeds={canAllocateBeds}
+            onSelectBed={(bed, room) =>
+              setBedDetail({ open: true, bedId: bed.id, roomId: room.id })
+            }
+            onAllocateRoom={(room) =>
+              setAllocateModal({ open: true, roomId: room.id, bedId: null, studentId: null })
+            }
+          />
+
           <div className="row g-4 align-items-stretch">
-            <div className="col-12 col-xl-8">
-              <BedAvailabilityGrid
-                rooms={filteredRooms}
-                bedsByRoom={bedsByRoom}
-                buildingsMap={buildingsMap}
-                floorsMap={floorsMap}
-                studentsMap={studentsMap}
-                canAllocateBeds={canAllocateBeds}
-                onSelectBed={(bed, room) =>
-                  setBedDetail({ open: true, bedId: bed.id, roomId: room.id })
-                }
-              />
-            </div>
-            <div className="col-12 col-xl-4">
+            <div className="col-12 col-xl-6">
               <OccupancyChart
                 occupiedCount={occupiedCount}
                 availableCount={availableCount}
                 reservedCount={reservedCount}
                 maintenanceCount={maintenanceCount}
+                buildings={data.buildings}
+                rooms={data.rooms}
+                beds={data.beds}
               />
             </div>
-          </div>
-
-          <div className="row g-4 align-items-stretch">
-            <div className="col-12 col-xl-8">
-              <RoomDirectoryTable
-                rooms={filteredRooms}
-                bedsByRoom={bedsByRoom}
-                buildingsMap={buildingsMap}
-                floorsMap={floorsMap}
-                canAllocateBeds={canAllocateBeds}
-                canManageRooms={canManageRooms}
-                onSelectBed={(bed, room) =>
-                  setBedDetail({ open: true, bedId: bed.id, roomId: room.id })
-                }
-                onAllocateRoom={(room) =>
-                  setAllocateModal({ open: true, roomId: room.id, bedId: null })
-                }
-                onEditRoom={(room) => setRoomModal({ open: true, editingRoom: room })}
-                onDeleteRoom={handleDeleteRoom}
-              />
-            </div>
-            <div className="col-12 col-xl-4">
+            <div className="col-12 col-xl-6">
               <AllocationHistoryCard history={data.history} />
             </div>
           </div>
@@ -777,9 +788,12 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
       {/* Modals */}
       <AllocateBedModal
         isOpen={allocateModal.open}
-        onClose={() => setAllocateModal({ open: false, roomId: null, bedId: null })}
+        onClose={() =>
+          setAllocateModal({ open: false, roomId: null, bedId: null, studentId: null })
+        }
         initialRoomId={allocateModal.roomId}
         initialBedId={allocateModal.bedId}
+        initialStudentId={allocateModal.studentId}
         buildings={data.buildings}
         floors={data.floors}
         rooms={data.rooms}

@@ -1,5 +1,14 @@
-import React from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import React, { useState } from 'react';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+} from 'recharts';
+import { Activity, Layers, Building2, PieChart as PieIcon } from 'lucide-react';
 import { BED_STATUS } from '../data/roomBedData';
 
 export default function OccupancyChart({
@@ -11,136 +20,277 @@ export default function OccupancyChart({
   rooms = [],
   beds = [],
 }) {
+  const [viewTab, setViewTab] = useState('overview');
+
   const total = occupiedCount + availableCount + reservedCount + maintenanceCount;
   const occupiedPct = total > 0 ? Math.round((occupiedCount / total) * 100) : 0;
 
-  const chartData = [
-    { name: 'Occupied', value: occupiedCount, color: '#1662e8' },
-    { name: 'Available', value: availableCount, color: '#16a34a' },
-    { name: 'Reserved', value: reservedCount, color: '#f59e0b' },
-    { name: 'Maintenance', value: maintenanceCount, color: '#ef4444' },
-  ].filter((d) => d.value > 0);
-
-  const legendItems = [
-    { label: 'Occupied', count: occupiedCount, color: '#1662e8', bg: '#eff4ff' },
-    { label: 'Available', count: availableCount, color: '#16a34a', bg: '#dcfce7' },
-    { label: 'Reserved', count: reservedCount, color: '#f59e0b', bg: '#fef3c7' },
-    { label: 'Maintenance', count: maintenanceCount, color: '#ef4444', bg: '#fee2e2' },
+  const statusItems = [
+    {
+      label: 'Occupied',
+      count: occupiedCount,
+      pct: total > 0 ? Math.round((occupiedCount / total) * 100) : 0,
+      color: '#1662e8',
+      bg: '#eff4ff',
+      border: '#bfdbfe',
+    },
+    {
+      label: 'Available',
+      count: availableCount,
+      pct: total > 0 ? Math.round((availableCount / total) * 100) : 0,
+      color: '#16a34a',
+      bg: '#dcfce7',
+      border: '#86efac',
+    },
+    {
+      label: 'Reserved',
+      count: reservedCount,
+      pct: total > 0 ? Math.round((reservedCount / total) * 100) : 0,
+      color: '#f59e0b',
+      bg: '#fef3c7',
+      border: '#fde68a',
+    },
+    {
+      label: 'Maintenance',
+      count: maintenanceCount,
+      pct: total > 0 ? Math.round((maintenanceCount / total) * 100) : 0,
+      color: '#ef4444',
+      bg: '#fee2e2',
+      border: '#fecaca',
+    },
   ];
 
   const blockStats = buildings.map((blk) => {
     const blkRoomIds = new Set(rooms.filter((r) => r.buildingId === blk.id).map((r) => r.id));
     const blkBeds = beds.filter((b) => blkRoomIds.has(b.roomId));
-    const blkOcc = blkBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
-    const pct = blkBeds.length > 0 ? Math.round((blkOcc / blkBeds.length) * 100) : 0;
-    return { id: blk.id, name: blk.name, occupied: blkOcc, total: blkBeds.length, pct };
+    const occ = blkBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
+    const avail = blkBeds.filter((b) => b.status === BED_STATUS.AVAILABLE).length;
+    const other = blkBeds.length - occ - avail;
+    const pct = blkBeds.length > 0 ? Math.round((occ / blkBeds.length) * 100) : 0;
+    return {
+      id: blk.id,
+      name: blk.name,
+      Occupied: occ,
+      Available: avail,
+      'Res/Maint': other,
+      total: blkBeds.length,
+      pct,
+    };
   });
 
+  const roomTypeStats = React.useMemo(() => {
+    const map = new Map();
+    rooms.forEach((rm) => {
+      const rmBeds = beds.filter((b) => b.roomId === rm.id);
+      const occ = rmBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
+      const cur = map.get(rm.roomType) || { type: rm.roomType, occupied: 0, total: 0 };
+      cur.occupied += occ;
+      cur.total += rmBeds.length;
+      map.set(rm.roomType, cur);
+    });
+    return Array.from(map.values()).map((item) => ({
+      ...item,
+      pct: item.total > 0 ? Math.round((item.occupied / item.total) * 100) : 0,
+    }));
+  }, [rooms, beds]);
+
   return (
-    <section className="ta-card h-100 d-flex flex-column justify-content-between" aria-label="Occupancy Overview">
-      <div>
-        <h2 className="h6 fw-semibold mb-1 text-dark">Occupancy Overview</h2>
-        <p className="text-muted small mb-0">Live bed distribution across hostels</p>
+    <section
+      className="ta-card h-100 d-flex flex-column justify-content-between gap-3"
+      aria-label="Occupancy Overview"
+    >
+      {/* Top Header + Modern Segmented Switcher */}
+      <div className="d-flex flex-wrap align-items-start justify-content-between gap-2">
+        <div>
+          <div className="d-flex align-items-center gap-2">
+            <h2 className="h6 fw-bold mb-0 text-dark">Occupancy Analytics</h2>
+            <span
+              className="px-2 py-0 rounded-pill fw-semibold d-inline-flex align-items-center gap-1"
+              style={{
+                backgroundColor: '#ecfdf3',
+                color: '#15803d',
+                fontSize: '0.68rem',
+                lineHeight: '19px',
+              }}
+            >
+              <Activity size={10} /> Live
+            </span>
+          </div>
+          <p className="text-muted small mb-0">Real-time bed utilization &amp; capacity trends</p>
+        </div>
+
+        <div
+          className="p-1 rounded-3 bg-light border d-inline-flex align-items-center gap-1"
+          role="tablist"
+          aria-label="Analytics View"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewTab === 'overview'}
+            onClick={() => setViewTab('overview')}
+            className={`btn btn-sm rounded-2 px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1 ${
+              viewTab === 'overview' ? 'btn-ta-primary' : 'btn-light bg-transparent border-0 text-muted'
+            }`}
+            style={{ fontSize: '0.73rem' }}
+          >
+            <PieIcon size={12} />
+            <span>Overview</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewTab === 'blocks'}
+            onClick={() => setViewTab('blocks')}
+            className={`btn btn-sm rounded-2 px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1 ${
+              viewTab === 'blocks' ? 'btn-ta-primary' : 'btn-light bg-transparent border-0 text-muted'
+            }`}
+            style={{ fontSize: '0.73rem' }}
+          >
+            <Building2 size={12} />
+            <span>Blocks</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewTab === 'types'}
+            onClick={() => setViewTab('types')}
+            className={`btn btn-sm rounded-2 px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1 ${
+              viewTab === 'types' ? 'btn-ta-primary' : 'btn-light bg-transparent border-0 text-muted'
+            }`}
+            style={{ fontSize: '0.73rem' }}
+          >
+            <Layers size={12} />
+            <span>Types</span>
+          </button>
+        </div>
       </div>
 
-      <div className="position-relative my-3" style={{ width: '100%', height: '195px' }}>
-        {total === 0 ? (
-          <div className="h-100 d-flex align-items-center justify-content-center text-muted small">
-            No bed data available.
+      {/* Tab 1: Modern Stacked Allocation Bar + Breakdown Grid */}
+      {viewTab === 'overview' && (
+        <div className="d-flex flex-column gap-3 flex-grow-1 justify-content-center">
+          <div className="p-3 rounded-3 border" style={{ backgroundColor: '#fafbfc' }}>
+            <div className="d-flex align-items-baseline justify-content-between mb-2">
+              <div>
+                <span className="fs-2 fw-bold text-dark ta-tabular" style={{ letterSpacing: '-0.03em' }}>
+                  {occupiedPct}%
+                </span>
+                <span className="text-muted small ms-2">occupied</span>
+              </div>
+              <span className="text-muted small fw-medium ta-tabular">
+                {occupiedCount} of {total} beds filled
+              </span>
+            </div>
+
+            {/* Proportional Multi-Segment Stacked Bar */}
+            <div
+              className="d-flex overflow-hidden rounded-pill"
+              style={{ height: '12px', backgroundColor: '#e2e8f0', gap: '2px' }}
+            >
+              {statusItems.map((item) =>
+                item.count > 0 ? (
+                  <div
+                    key={item.label}
+                    title={`${item.label}: ${item.count} beds (${item.pct}%)`}
+                    style={{
+                      width: `${(item.count / Math.max(total, 1)) * 100}%`,
+                      backgroundColor: item.color,
+                      transition: 'width 0.3s ease',
+                    }}
+                  />
+                ) : null
+              )}
+            </div>
           </div>
-        ) : (
-          <>
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={chartData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={58}
-                  outerRadius={82}
-                  paddingAngle={4}
-                  cornerRadius={4}
-                  stroke="none"
+
+          <div className="row g-2">
+            {statusItems.map((item) => (
+              <div key={item.label} className="col-6">
+                <div
+                  className="p-2 px-3 rounded-3 h-100 d-flex align-items-center justify-content-between"
+                  style={{
+                    backgroundColor: item.bg,
+                    border: `1px solid ${item.border}`,
+                  }}
                 >
-                  {chartData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Pie>
+                  <div>
+                    <div className="d-flex align-items-center gap-1" style={{ fontSize: '0.75rem', color: '#334155', fontWeight: 600 }}>
+                      <span
+                        style={{
+                          width: '7px',
+                          height: '7px',
+                          borderRadius: '9999px',
+                          backgroundColor: item.color,
+                          display: 'inline-block',
+                        }}
+                      />
+                      {item.label}
+                    </div>
+                    <div className="text-muted" style={{ fontSize: '0.7rem' }}>
+                      {item.pct}% of total
+                    </div>
+                  </div>
+                  <span className="fs-5 fw-bold text-dark ta-tabular">{item.count}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 2: Interactive Block Comparison Bar Chart */}
+      {viewTab === 'blocks' && (
+        <div className="flex-grow-1 d-flex flex-column justify-content-center" style={{ minHeight: '220px' }}>
+          {blockStats.length === 0 ? (
+            <div className="text-center text-muted small py-4">No block data available.</div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={blockStats} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eaecf0" />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475467' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  formatter={(value, name) => [`${value} beds`, name]}
                   contentStyle={{
-                    borderRadius: '8px',
+                    borderRadius: '10px',
                     border: '1px solid #eaecf0',
                     fontSize: '0.8rem',
                     boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
                   }}
                 />
-              </PieChart>
+                <Bar dataKey="Occupied" fill="#1662e8" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="Available" fill="#16a34a" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="Res/Maint" fill="#f59e0b" radius={[6, 6, 0, 0]} maxBarSize={28} />
+              </BarChart>
             </ResponsiveContainer>
-            <div
-              className="position-absolute top-50 start-50 translate-middle text-center"
-              style={{ pointerEvents: 'none' }}
-            >
-              <div className="fs-4 fw-bold text-dark ta-tabular" style={{ lineHeight: 1.1 }}>
-                {occupiedPct}%
-              </div>
-              <div className="text-muted fw-medium" style={{ fontSize: '0.72rem' }}>
-                Occupied
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
-      {blockStats.length > 0 && (
-        <div className="d-flex flex-column gap-2 mb-3">
-          {blockStats.map((blk) => (
-            <div key={blk.id} className="p-2 px-3 rounded-3 bg-light border">
-              <div className="d-flex justify-content-between align-items-center mb-1" style={{ fontSize: '0.75rem' }}>
-                <span className="fw-semibold text-dark">{blk.name}</span>
-                <span className="text-muted ta-tabular">
-                  {blk.occupied}/{blk.total} beds ({blk.pct}%)
-                </span>
-              </div>
-              <div className="progress" style={{ height: '5px', backgroundColor: '#e2e8f0' }}>
-                <div
-                  className="progress-bar"
-                  style={{ width: `${blk.pct}%`, backgroundColor: '#1662e8' }}
-                />
-              </div>
-            </div>
-          ))}
+          )}
         </div>
       )}
 
-      <div className="row g-2 pt-2 border-top">
-        {legendItems.map((item) => (
-          <div key={item.label} className="col-6">
-            <div
-              className="d-flex align-items-center justify-content-between px-2 py-1 rounded-2"
-              style={{ backgroundColor: item.bg }}
-            >
-              <span className="d-inline-flex align-items-center gap-1 fw-medium" style={{ fontSize: '0.74rem', color: '#1e293b' }}>
-                <span
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '9999px',
-                    backgroundColor: item.color,
-                    display: 'inline-block',
-                  }}
-                />
-                {item.label}
-              </span>
-              <span className="fw-bold text-dark ta-tabular" style={{ fontSize: '0.76rem' }}>
-                {item.count}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* Tab 3: Room Type Utilization Bars */}
+      {viewTab === 'types' && (
+        <div className="d-flex flex-column gap-2 flex-grow-1 justify-content-center">
+          {roomTypeStats.length === 0 ? (
+            <div className="text-center text-muted small py-4">No room type data available.</div>
+          ) : (
+            roomTypeStats.map((rt) => (
+              <div key={rt.type} className="p-2 px-3 rounded-3 border bg-light">
+                <div className="d-flex justify-content-between align-items-center mb-1" style={{ fontSize: '0.78rem' }}>
+                  <span className="fw-semibold text-dark">{rt.type}</span>
+                  <span className="text-muted ta-tabular">
+                    {rt.occupied}/{rt.total} beds ({rt.pct}%)
+                  </span>
+                </div>
+                <div className="progress" style={{ height: '6px', backgroundColor: '#e2e8f0' }}>
+                  <div
+                    className="progress-bar"
+                    style={{ width: `${rt.pct}%`, backgroundColor: '#1662e8' }}
+                  />
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
     </section>
   );
 }
