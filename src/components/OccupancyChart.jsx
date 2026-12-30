@@ -94,9 +94,23 @@ export default function OccupancyChart({
     }));
   }, [rooms, beds]);
 
+  const roomFillSummary = React.useMemo(() => {
+    let full = 0;
+    let partial = 0;
+    let empty = 0;
+    rooms.forEach((rm) => {
+      const rmBeds = beds.filter((b) => b.roomId === rm.id);
+      const occ = rmBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
+      if (rmBeds.length > 0 && occ === rmBeds.length) full += 1;
+      else if (occ > 0) partial += 1;
+      else empty += 1;
+    });
+    return { full, partial, empty };
+  }, [rooms, beds]);
+
   return (
     <section
-      className="ta-card h-100 d-flex flex-column justify-content-between gap-3"
+      className="ta-card h-100 d-flex flex-column gap-3"
       aria-label="Occupancy Overview"
     >
       {/* Top Header + Modern Segmented Switcher */}
@@ -166,74 +180,103 @@ export default function OccupancyChart({
         </div>
       </div>
 
-      {/* Tab 1: Modern Stacked Allocation Bar + Breakdown Grid */}
+      {/* Tab 1: Modern Stacked Allocation Bar + Breakdown Grid + Room Fill Summary */}
       {viewTab === 'overview' && (
-        <div className="d-flex flex-column gap-3 flex-grow-1 justify-content-center">
-          <div className="p-3 rounded-3 border" style={{ backgroundColor: '#fafbfc' }}>
-            <div className="d-flex align-items-baseline justify-content-between mb-2">
-              <div>
-                <span className="fs-2 fw-bold text-dark ta-tabular" style={{ letterSpacing: '-0.03em' }}>
-                  {occupiedPct}%
+        <div className="d-flex flex-column gap-3 flex-grow-1 justify-content-between">
+          <div className="d-flex flex-column gap-3">
+            <div className="p-3 rounded-3 border" style={{ backgroundColor: '#fafbfc' }}>
+              <div className="d-flex align-items-baseline justify-content-between mb-2">
+                <div>
+                  <span className="fs-2 fw-bold text-dark ta-tabular" style={{ letterSpacing: '-0.03em' }}>
+                    {occupiedPct}%
+                  </span>
+                  <span className="text-muted small ms-2">occupied</span>
+                </div>
+                <span className="text-muted small fw-medium ta-tabular">
+                  {occupiedCount} of {total} beds filled
                 </span>
-                <span className="text-muted small ms-2">occupied</span>
               </div>
-              <span className="text-muted small fw-medium ta-tabular">
-                {occupiedCount} of {total} beds filled
-              </span>
+
+              {/* Proportional Multi-Segment Stacked Bar */}
+              <div
+                className="d-flex overflow-hidden rounded-pill"
+                style={{ height: '12px', backgroundColor: '#e2e8f0', gap: '2px' }}
+              >
+                {statusItems.map((item) =>
+                  item.count > 0 ? (
+                    <div
+                      key={item.label}
+                      title={`${item.label}: ${item.count} beds (${item.pct}%)`}
+                      style={{
+                        width: `${(item.count / Math.max(total, 1)) * 100}%`,
+                        backgroundColor: item.color,
+                        transition: 'width 0.3s ease',
+                      }}
+                    />
+                  ) : null
+                )}
+              </div>
             </div>
 
-            {/* Proportional Multi-Segment Stacked Bar */}
-            <div
-              className="d-flex overflow-hidden rounded-pill"
-              style={{ height: '12px', backgroundColor: '#e2e8f0', gap: '2px' }}
-            >
-              {statusItems.map((item) =>
-                item.count > 0 ? (
+            <div className="row g-2">
+              {statusItems.map((item) => (
+                <div key={item.label} className="col-6">
                   <div
-                    key={item.label}
-                    title={`${item.label}: ${item.count} beds (${item.pct}%)`}
+                    className="p-2 px-3 rounded-3 h-100 d-flex align-items-center justify-content-between"
                     style={{
-                      width: `${(item.count / Math.max(total, 1)) * 100}%`,
-                      backgroundColor: item.color,
-                      transition: 'width 0.3s ease',
+                      backgroundColor: item.bg,
+                      border: `1px solid ${item.border}`,
                     }}
-                  />
-                ) : null
-              )}
+                  >
+                    <div>
+                      <div className="d-flex align-items-center gap-1" style={{ fontSize: '0.75rem', color: '#334155', fontWeight: 600 }}>
+                        <span
+                          style={{
+                            width: '7px',
+                            height: '7px',
+                            borderRadius: '9999px',
+                            backgroundColor: item.color,
+                            display: 'inline-block',
+                          }}
+                        />
+                        {item.label}
+                      </div>
+                      <div className="text-muted" style={{ fontSize: '0.7rem' }}>
+                        {item.pct}% of total
+                      </div>
+                    </div>
+                    <span className="fs-5 fw-bold text-dark ta-tabular">{item.count}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="row g-2">
-            {statusItems.map((item) => (
-              <div key={item.label} className="col-6">
-                <div
-                  className="p-2 px-3 rounded-3 h-100 d-flex align-items-center justify-content-between"
-                  style={{
-                    backgroundColor: item.bg,
-                    border: `1px solid ${item.border}`,
-                  }}
-                >
-                  <div>
-                    <div className="d-flex align-items-center gap-1" style={{ fontSize: '0.75rem', color: '#334155', fontWeight: 600 }}>
-                      <span
-                        style={{
-                          width: '7px',
-                          height: '7px',
-                          borderRadius: '9999px',
-                          backgroundColor: item.color,
-                          display: 'inline-block',
-                        }}
-                      />
-                      {item.label}
-                    </div>
-                    <div className="text-muted" style={{ fontSize: '0.7rem' }}>
-                      {item.pct}% of total
-                    </div>
-                  </div>
-                  <span className="fs-5 fw-bold text-dark ta-tabular">{item.count}</span>
-                </div>
-              </div>
-            ))}
+          {/* Hostel-wide Room Fill Summary */}
+          <div className="p-3 rounded-3 border bg-light d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span className="small fw-semibold text-dark">
+              Room Status ({rooms.length} total)
+            </span>
+            <div className="d-flex flex-wrap gap-1" style={{ fontSize: '0.72rem' }}>
+              <span
+                className="px-2 py-0 rounded-pill fw-semibold"
+                style={{ backgroundColor: '#eff4ff', color: '#1662e8', lineHeight: '22px' }}
+              >
+                {roomFillSummary.full} Filled
+              </span>
+              <span
+                className="px-2 py-0 rounded-pill fw-semibold"
+                style={{ backgroundColor: '#fef3c7', color: '#b45309', lineHeight: '22px' }}
+              >
+                {roomFillSummary.partial} Partial
+              </span>
+              <span
+                className="px-2 py-0 rounded-pill fw-semibold"
+                style={{ backgroundColor: '#dcfce7', color: '#15803d', lineHeight: '22px' }}
+              >
+                {roomFillSummary.empty} Empty
+              </span>
+            </div>
           </div>
         </div>
       )}

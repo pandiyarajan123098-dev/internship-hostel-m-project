@@ -8,7 +8,12 @@ import OccupancyChart from '../components/OccupancyChart';
 import AllocationHistoryCard from '../components/AllocationHistoryCard';
 import AdminRevenueCard from '../components/AdminRevenueCard';
 import StudentRoomView from '../components/StudentRoomView';
-import { AllocateBedModal, BedDetailModal, RoomFormModal } from '../components/RoomModals';
+import {
+  AllocateBedModal,
+  BedDetailModal,
+  RoomFormModal,
+  RoomOverviewDrawer,
+} from '../components/RoomModals';
 import {
   ROOM_BED_STORAGE_KEY,
   BED_STATUS,
@@ -53,6 +58,7 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
     studentId: null,
   });
   const [bedDetail, setBedDetail] = useState({ open: false, bedId: null, roomId: null });
+  const [roomOverview, setRoomOverview] = useState({ open: false, roomId: null });
   const [roomModal, setRoomModal] = useState({
     open: false,
     editingRoom: null,
@@ -429,6 +435,12 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
       beds: prev.beds.filter((b) => b.roomId !== room.id),
       history: [appendHistory(`Deleted Room ${room.roomNumber}`, 'Room'), ...prev.history],
     }));
+    setRoomModal({
+      open: false,
+      editingRoom: null,
+      defaultBuildingId: null,
+      defaultFloorId: null,
+    });
     onShowToast?.(`Deleted Room ${room.roomNumber}.`);
   };
 
@@ -442,6 +454,7 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
 
   const activeBedObj = bedDetail.bedId ? data.beds.find((b) => b.id === bedDetail.bedId) : null;
   const activeRoomObj = bedDetail.roomId ? roomsMap[bedDetail.roomId] : null;
+  const overviewRoomObj = roomOverview.roomId ? roomsMap[roomOverview.roomId] : null;
 
   if (isStudent) {
     return (
@@ -749,39 +762,26 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
           </div>
         </>
       ) : (
-        /* WARDEN VIEW: Full-width Bed Availability Map + Equal-height Occupancy & Allocation Log Row */
+        /* WARDEN VIEW: Full-width Compact Bed Map + Equal-height Occupancy & Allocation Log Row */
         <>
           <BedAvailabilityGrid
+            buildings={
+              buildingFilter === 'all'
+                ? data.buildings
+                : data.buildings.filter((b) => b.id === buildingFilter)
+            }
+            floors={data.floors}
             rooms={filteredRooms}
             bedsByRoom={bedsByRoom}
-            buildingsMap={buildingsMap}
-            floorsMap={floorsMap}
             studentsMap={studentsMap}
             canAllocateBeds={canAllocateBeds}
             onSelectBed={(bed, room) =>
               setBedDetail({ open: true, bedId: bed.id, roomId: room.id })
             }
-            onAllocateRoom={(room) =>
-              setAllocateModal({ open: true, roomId: room.id, bedId: null, studentId: null })
-            }
+            onSelectRoom={(room) => setRoomOverview({ open: true, roomId: room.id })}
           />
 
-          <div className="row g-4 align-items-stretch">
-            <div className="col-12 col-xl-6">
-              <OccupancyChart
-                occupiedCount={occupiedCount}
-                availableCount={availableCount}
-                reservedCount={reservedCount}
-                maintenanceCount={maintenanceCount}
-                buildings={data.buildings}
-                rooms={data.rooms}
-                beds={data.beds}
-              />
-            </div>
-            <div className="col-12 col-xl-6">
-              <AllocationHistoryCard history={data.history} />
-            </div>
-          </div>
+          <AllocationHistoryCard history={data.history} />
         </>
       )}
 
@@ -800,6 +800,24 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
         beds={data.beds}
         unassignedStudents={unassignedStudents}
         onConfirmAllocate={handleConfirmAllocate}
+      />
+
+      <RoomOverviewDrawer
+        isOpen={roomOverview.open}
+        onClose={() => setRoomOverview({ open: false, roomId: null })}
+        room={overviewRoomObj}
+        buildingName={overviewRoomObj ? buildingsMap[overviewRoomObj.buildingId]?.name : ''}
+        floorName={overviewRoomObj ? floorsMap[overviewRoomObj.floorId]?.label : ''}
+        roomBeds={overviewRoomObj ? bedsByRoom[overviewRoomObj.id] || [] : []}
+        studentsMap={studentsMap}
+        onSelectBed={(bed, room) => {
+          setRoomOverview({ open: false, roomId: null });
+          setBedDetail({ open: true, bedId: bed.id, roomId: room.id });
+        }}
+        onOpenAllocateForBed={(roomId, bedId) => {
+          setRoomOverview({ open: false, roomId: null });
+          setAllocateModal({ open: true, roomId, bedId, studentId: null });
+        }}
       />
 
       <BedDetailModal
@@ -838,6 +856,7 @@ export default function RoomBedManagement({ currentUser, onShowToast }) {
         floors={data.floors}
         existingRooms={data.rooms}
         onSaveRoom={handleSaveRoom}
+        onDeleteRoom={handleDeleteRoom}
       />
     </div>
   );

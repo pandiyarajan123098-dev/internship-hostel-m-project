@@ -246,6 +246,172 @@ export function AllocateBedModal({
   );
 }
 
+export function RoomOverviewDrawer({
+  isOpen,
+  onClose,
+  room,
+  buildingName,
+  floorName,
+  roomBeds,
+  studentsMap,
+  onSelectBed,
+  onOpenAllocateForBed,
+}) {
+  if (!isOpen || !room) return null;
+
+  const occCount = roomBeds.filter((b) => b.status === BED_STATUS.OCCUPIED).length;
+  const availCount = roomBeds.filter((b) => b.status === BED_STATUS.AVAILABLE).length;
+
+  const badgeByStatus = {
+    [BED_STATUS.AVAILABLE]: { bg: '#dcfce7', color: '#15803d' },
+    [BED_STATUS.OCCUPIED]: { bg: '#dbeafe', color: '#1d4ed8' },
+    [BED_STATUS.RESERVED]: { bg: '#fef3c7', color: '#b45309' },
+    [BED_STATUS.MAINTENANCE]: { bg: '#fee2e2', color: '#b91c1c' },
+  };
+
+  return (
+    <div
+      className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Room Overview Side Panel"
+      style={{ backgroundColor: 'rgba(16, 24, 40, 0.45)', zIndex: 1080 }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <aside
+        className="bg-white h-100 shadow-lg d-flex flex-column ta-scrollbar"
+        style={{
+          width: '100%',
+          maxWidth: '430px',
+          overflowY: 'auto',
+          borderLeft: '1px solid var(--ta-border)',
+        }}
+      >
+        <div className="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+          <div className="d-flex align-items-center gap-2">
+            <span className="fw-bold text-dark">Room {room.roomNumber}</span>
+            <span
+              className="px-2 py-0 rounded-pill fw-semibold"
+              style={{
+                fontSize: '0.72rem',
+                lineHeight: '22px',
+                backgroundColor: availCount > 0 ? '#dcfce7' : '#dbeafe',
+                color: availCount > 0 ? '#15803d' : '#1d4ed8',
+              }}
+            >
+              {availCount > 0 ? `${availCount} Available` : 'Full'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-sm btn-light p-1"
+            aria-label="Close room overview"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="p-4 d-flex flex-column gap-4">
+          <div className="border-bottom pb-3">
+            <div className="small text-muted mb-1">
+              {buildingName} &bull; {floorName} &bull; {room.roomType}
+            </div>
+            <div className="d-flex align-items-center justify-content-between small">
+              <span className="text-muted">
+                Occupancy: <strong className="text-dark">{occCount}/{roomBeds.length} beds</strong>
+              </span>
+              <span className="fw-semibold text-dark ta-tabular">
+                ₹{Number(room.monthlyRent).toLocaleString('en-IN')}/mo
+              </span>
+            </div>
+            {(room.facilities || []).length > 0 && (
+              <div className="d-flex flex-wrap gap-1 mt-2">
+                {room.facilities.map((fac) => (
+                  <span
+                    key={fac}
+                    className="px-2 py-0 rounded-2 bg-light border text-muted"
+                    style={{ fontSize: '0.7rem', lineHeight: '20px' }}
+                  >
+                    {fac}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <div className="small fw-bold text-dark mb-2">All Beds in Room {room.roomNumber}</div>
+            <div className="d-flex flex-column gap-2">
+              {roomBeds.map((bed) => {
+                const student = bed.studentId ? studentsMap[bed.studentId] : null;
+                const st = badgeByStatus[bed.status] || { bg: '#f1f5f9', color: '#475467' };
+                return (
+                  <div
+                    key={bed.id}
+                    className="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="d-flex align-items-center gap-2 mb-1">
+                        <span className="fw-bold text-dark small">Bed {bed.bedNumber}</span>
+                        <span
+                          className="px-2 py-0 rounded-pill fw-semibold"
+                          style={{
+                            fontSize: '0.68rem',
+                            lineHeight: '19px',
+                            backgroundColor: st.bg,
+                            color: st.color,
+                          }}
+                        >
+                          {bed.status}
+                        </span>
+                      </div>
+                      {student ? (
+                        <div className="small text-dark fw-medium text-truncate">
+                          {student.name}{' '}
+                          <span className="text-muted fw-normal">({student.studentCode})</span>
+                        </div>
+                      ) : (
+                        <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+                          {bed.status === BED_STATUS.AVAILABLE
+                            ? 'Ready for allocation'
+                            : `Currently ${bed.status.toLowerCase()}`}
+                        </div>
+                      )}
+                    </div>
+
+                    {bed.status === BED_STATUS.AVAILABLE ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenAllocateForBed(room.id, bed.id)}
+                        className="btn btn-sm btn-success rounded-pill px-3 fw-semibold flex-shrink-0"
+                        style={{ backgroundColor: '#16a34a', borderColor: '#15803d', fontSize: '0.75rem' }}
+                      >
+                        Allocate
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onSelectBed(bed, room)}
+                        className="btn btn-sm btn-ta-outline rounded-pill px-3 fw-semibold flex-shrink-0"
+                        style={{ fontSize: '0.75rem' }}
+                      >
+                        Manage
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
 export function BedDetailModal({
   isOpen,
   onClose,
@@ -494,6 +660,7 @@ export function RoomFormModal({
   floors,
   existingRooms,
   onSaveRoom,
+  onDeleteRoom,
 }) {
   const [buildingId, setBuildingId] = useState('');
   const [floorId, setFloorId] = useState('');
@@ -717,13 +884,26 @@ export function RoomFormModal({
           </div>
         </div>
 
-        <div className="d-flex justify-content-end gap-2 pt-2 border-top">
-          <button type="button" onClick={onClose} className="btn btn-sm btn-ta-outline px-3">
-            Cancel
-          </button>
-          <button type="submit" className="btn btn-sm btn-ta-primary px-3">
-            {editingRoom ? 'Save Changes' : 'Create Room & Beds'}
-          </button>
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+          {editingRoom && onDeleteRoom ? (
+            <button
+              type="button"
+              onClick={() => onDeleteRoom(editingRoom)}
+              className="btn btn-sm btn-outline-danger px-3"
+            >
+              Delete Room
+            </button>
+          ) : (
+            <span />
+          )}
+          <div className="d-flex gap-2">
+            <button type="button" onClick={onClose} className="btn btn-sm btn-ta-outline px-3">
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-sm btn-ta-primary px-3">
+              {editingRoom ? 'Save Changes' : 'Create Room & Beds'}
+            </button>
+          </div>
         </div>
       </form>
     </ModalFrame>
