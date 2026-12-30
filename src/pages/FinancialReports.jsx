@@ -110,7 +110,7 @@ export default function FinancialReports({ userRole = 'ADMIN', onNotify }) {
         <div className="col-12 col-xl-8">
           <section className="row g-3 h-100" aria-label="Financial Overview">
             {kpis.map((m) => (
-              <div key={m.id} className="col-6 col-md-3">
+              <div key={m.id} className="col-12 col-sm-6 col-md-3">
                 <div className="ta-card h-100 d-flex flex-column justify-content-center p-3">
                   <div
                     className="d-flex align-items-center gap-2 text-muted mb-2"
@@ -130,7 +130,7 @@ export default function FinancialReports({ userRole = 'ADMIN', onNotify }) {
                   </div>
                   <div className="d-flex flex-column">
                     <span
-                      className="fs-4 fw-bold text-dark ta-tabular text-nowrap"
+                      className="fs-4 fw-bold text-dark ta-tabular text-nowrap hf-kpi-num"
                       style={{ letterSpacing: '-0.02em', lineHeight: 1.25 }}
                     >
                       {m.value}
@@ -147,7 +147,7 @@ export default function FinancialReports({ userRole = 'ADMIN', onNotify }) {
 
         <div className="col-12 col-xl-4 hf-no-print">
           <section className="row g-3 h-100" aria-label="Report Actions">
-            <div className="col-6">
+            <div className="col-12 col-sm-6">
               <button type="button" onClick={() => setExportOpen(true)} className="ta-blue-action-card w-100 h-100">
                 <span className="ta-blue-action-icon">
                   <Download size={16} strokeWidth={2.2} />
@@ -157,7 +157,7 @@ export default function FinancialReports({ userRole = 'ADMIN', onNotify }) {
                 </span>
               </button>
             </div>
-            <div className="col-6">
+            <div className="col-12 col-sm-6">
               <button type="button" onClick={() => window.print()} className="ta-blue-action-card w-100 h-100">
                 <span className="ta-blue-action-icon">
                   <Printer size={16} strokeWidth={2.2} />
@@ -173,29 +173,29 @@ export default function FinancialReports({ userRole = 'ADMIN', onNotify }) {
 
       {/* ROW 2: Assigned / Collection % / Paid Students / Hostel Filter */}
       <div className="row g-3 align-items-stretch">
-        <div className="col-6 col-xl-3">
+        <div className="col-12 col-sm-6 col-xl-3">
           <div className="ta-card p-3 h-100">
             <div className="text-muted" style={{ fontSize: '0.76rem' }}>Total Fees Assigned (Billed)</div>
-            <div className="fs-5 fw-bold text-dark ta-tabular mt-1">{formatINR(ov.totalFeesAssigned)}</div>
+            <div className="fs-5 fw-bold text-dark ta-tabular mt-1 hf-kpi-num">{formatINR(ov.totalFeesAssigned)}</div>
           </div>
         </div>
-        <div className="col-6 col-xl-3">
+        <div className="col-12 col-sm-6 col-xl-3">
           <div className="ta-card p-3 h-100">
             <div className="text-muted" style={{ fontSize: '0.76rem' }}>Collection Percentage</div>
-            <div className="fs-5 fw-bold text-success ta-tabular mt-1">{ov.collectionPct.toFixed(1)}%</div>
+            <div className="fs-5 fw-bold text-success ta-tabular mt-1 hf-kpi-num">{ov.collectionPct.toFixed(1)}%</div>
           </div>
         </div>
-        <div className="col-6 col-xl-3">
+        <div className="col-12 col-sm-6 col-xl-3">
           <div className="ta-card p-3 h-100">
             <div className="text-muted" style={{ fontSize: '0.76rem' }}>Students Who Paid</div>
-            <div className="fs-5 fw-bold text-dark ta-tabular mt-1">{ov.studentsWhoPaid.toLocaleString('en-IN')}</div>
+            <div className="fs-5 fw-bold text-dark ta-tabular mt-1 hf-kpi-num">{ov.studentsWhoPaid.toLocaleString('en-IN')}</div>
           </div>
         </div>
-        <div className="col-6 col-xl-3 hf-no-print">
+        <div className="col-12 col-sm-6 col-xl-3 hf-no-print">
           <div className="ta-card p-3 h-100 d-flex align-items-center justify-content-between gap-2">
             <span className="small text-muted fw-medium text-nowrap">Hostel</span>
             <select
-              className="form-select form-select-sm hf-filter-ctrl flex-grow-1"
+              className="form-select form-select-sm hf-filter-ctrl flex-grow-1 hf-btn-touch"
               value={hostelId}
               onChange={(e) => { setHostelId(e.target.value); setPendPage(1); }}
               aria-label="Filter by hostel"
@@ -240,11 +240,11 @@ export default function FinancialReports({ userRole = 'ADMIN', onNotify }) {
 
       {/* ROW 5: Search + Pending Fee Report */}
       <div className="d-flex justify-content-end hf-no-print">
-        <div className="position-relative" style={{ width: 260 }}>
+        <div className="position-relative hf-report-search">
           <Search size={14} className="position-absolute top-50 translate-middle-y ms-2 text-muted" />
           <input
             type="text"
-            className="form-control form-control-sm ps-4"
+            className="form-control form-control-sm ps-4 hf-btn-touch"
             style={{ height: 36 }}
             placeholder="Search pending student or ID…"
             value={search}

@@ -49,7 +49,7 @@ export default function Header({
 
         <div className="min-w-0 flex-grow-1">
           <h1 className="h5 fw-semibold mb-0 text-truncate text-dark">{title}</h1>
-          <div className="d-flex flex-wrap align-items-center gap-2 text-muted small">
+          <div className="d-flex flex-wrap align-items-center gap-2 text-muted small ta-header-subwrap">
             <span className="text-truncate d-block">{subtitle}</span>
             <span className="d-none d-sm-inline text-secondary">•</span>
             <span className="d-none d-sm-inline">{currentDateDisplay}</span>

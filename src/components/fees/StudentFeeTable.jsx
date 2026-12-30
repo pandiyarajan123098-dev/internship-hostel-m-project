@@ -193,11 +193,11 @@ export default function StudentFeeTable({
               {!readOnlyWarden && (
                 <div className="d-flex gap-2">
                   {r.balanceAmount > 0 && (
-                    <button type="button" onClick={() => onRecordPayment?.(r)} className="btn btn-sm btn-ta-primary flex-grow-1">
+                    <button type="button" onClick={() => onRecordPayment?.(r)} className="btn btn-sm btn-ta-primary flex-grow-1 hf-btn-touch">
                       Record Payment
                     </button>
                   )}
-                  <button type="button" onClick={() => onViewLedger?.(r)} className="btn btn-sm btn-ta-outline">
+                  <button type="button" onClick={() => onViewLedger?.(r)} className="btn btn-sm btn-ta-outline hf-btn-touch">
                     Ledger
                   </button>
                 </div>
@@ -208,7 +208,7 @@ export default function StudentFeeTable({
       </div>
 
       {/* Pagination */}
-      <div className="d-flex align-items-center justify-content-between pt-3 mt-2 border-top small text-muted hf-no-print">
+      <div className="d-flex align-items-center justify-content-between pt-3 mt-2 border-top small text-muted hf-no-print hf-pagination-bar">
         <span>Page {page} of {totalPages}</span>
         <div className="d-flex gap-2">
           <button

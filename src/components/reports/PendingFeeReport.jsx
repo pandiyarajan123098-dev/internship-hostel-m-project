@@ -114,7 +114,7 @@ export default function PendingFeeReport({
         )}
       </div>
 
-      <div className="d-flex align-items-center justify-content-between pt-3 mt-2 border-top small text-muted hf-no-print">
+      <div className="d-flex align-items-center justify-content-between pt-3 mt-2 border-top small text-muted hf-no-print hf-pagination-bar">
         <span>Page {page} of {totalPages}</span>
         <div className="d-flex gap-2">
           <button type="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className="btn btn-sm btn-ta-outline px-3">Previous</button>

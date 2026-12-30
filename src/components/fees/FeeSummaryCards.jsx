@@ -66,7 +66,7 @@ export default function FeeSummaryCards({
         <div className="col-12 col-xl-8">
           <section className="row g-3 h-100" aria-label="Fee Management Summary">
             {metrics.map((m) => (
-              <div key={m.id} className="col-6 col-md-3">
+              <div key={m.id} className="col-12 col-sm-6 col-md-3">
                 <div className="ta-card h-100 d-flex flex-column justify-content-center p-3">
                   <div
                     className="d-flex align-items-center gap-2 text-muted mb-2"
@@ -86,7 +86,7 @@ export default function FeeSummaryCards({
                   </div>
                   <div className="d-flex flex-column gap-0">
                     <span
-                      className="fs-4 fw-bold text-dark ta-tabular text-nowrap"
+                      className="fs-4 fw-bold text-dark ta-tabular text-nowrap hf-kpi-num"
                       style={{ letterSpacing: '-0.02em', lineHeight: 1.25 }}
                     >
                       {m.value}
@@ -103,7 +103,7 @@ export default function FeeSummaryCards({
 
         <div className="col-12 col-xl-4 hf-no-print">
           <section className="row g-3 h-100" aria-label="Fee Quick Actions">
-            <div className="col-6">
+            <div className="col-12 col-sm-6">
               <button type="button" onClick={onOpenGenerate} className="ta-blue-action-card w-100 h-100">
                 <span className="ta-blue-action-icon">
                   <Zap size={16} strokeWidth={2.2} />
@@ -113,7 +113,7 @@ export default function FeeSummaryCards({
                 </span>
               </button>
             </div>
-            <div className="col-6">
+            <div className="col-12 col-sm-6">
               <button type="button" onClick={onOpenRecordPayment} className="ta-blue-action-card w-100 h-100">
                 <span className="ta-blue-action-icon">
                   <CreditCard size={16} strokeWidth={2.2} />
@@ -141,15 +141,15 @@ export default function FeeSummaryCards({
               <button
                 type="button"
                 onClick={onOpenStructures}
-                className="btn btn-sm btn-ta-outline text-nowrap hf-no-print"
+                className="btn btn-sm btn-ta-outline text-nowrap hf-no-print hf-btn-touch align-self-start align-self-sm-auto"
               >
                 Configure Fees
               </button>
             </div>
 
-            <div className="d-flex flex-wrap align-items-center gap-4">
+            <div className="d-flex flex-wrap align-items-center gap-4 hf-ring-layout">
               <ProgressRing percent={s.completionPercentage} label="Fully Paid" size={140} />
-              <div className="row g-3 flex-grow-1" style={{ minWidth: 220 }}>
+              <div className="row g-3 flex-grow-1 hf-ring-stats" style={{ minWidth: 220 }}>
                 <div className="col-6">
                   <div className="d-flex align-items-center gap-2 text-muted small">
                     <span className="rounded-circle" style={{ width: 8, height: 8, background: '#16a34a' }} />

@@ -136,13 +136,13 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
 
         <div className="row g-3 align-items-stretch">
           {kpis.map((k) => (
-            <div key={k.id} className="col-6 col-xl-3">
+            <div key={k.id} className="col-12 col-sm-6 col-xl-3">
               <div className="ta-card h-100 d-flex flex-column justify-content-center p-3">
                 <div className="d-flex align-items-center gap-2 text-muted mb-2" style={{ fontSize: '0.78rem', fontWeight: 500 }}>
                   <span style={{ width: 7, height: 7, borderRadius: 9999, background: k.dot, display: 'inline-block' }} />
                   <span>{k.label}</span>
                 </div>
-                <span className="fs-5 fw-bold text-dark ta-tabular">{k.val}</span>
+                <span className="fs-5 fw-bold text-dark ta-tabular hf-kpi-num">{k.val}</span>
                 <span className="text-muted mt-1" style={{ fontSize: '0.74rem' }}>{k.unit}</span>
               </div>
             </div>
@@ -230,14 +230,14 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
 
         <div className="row g-3 align-items-stretch">
           {wKpis.map((k) => (
-            <div key={k.id} className="col-6 col-md-3">
+            <div key={k.id} className="col-12 col-sm-6 col-md-3">
               <div className="ta-card h-100 d-flex flex-column justify-content-center p-3">
                 <div className="d-flex align-items-center gap-2 text-muted mb-2" style={{ fontSize: '0.78rem', fontWeight: 500 }}>
                   <span style={{ width: 7, height: 7, borderRadius: 9999, background: k.dot, display: 'inline-block' }} />
                   <span className="text-truncate">{k.label}</span>
                 </div>
                 <div className="d-flex align-items-baseline gap-1 flex-wrap">
-                  <span className="fs-4 fw-bold text-dark ta-tabular">{k.val}</span>
+                  <span className="fs-4 fw-bold text-dark ta-tabular hf-kpi-num">{k.val}</span>
                   <span className="text-muted" style={{ fontSize: '0.74rem' }}>{k.unit}</span>
                 </div>
               </div>
@@ -246,18 +246,18 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
         </div>
 
         <div className="d-flex flex-wrap gap-2">
-          <div className="position-relative" style={{ maxWidth: 260 }}>
+          <div className="position-relative flex-grow-1" style={{ maxWidth: 260, minWidth: 180 }}>
             <Search size={14} className="position-absolute top-50 translate-middle-y ms-2 text-muted" />
             <input
               type="text"
-              className="form-control form-control-sm ps-4"
+              className="form-control form-control-sm ps-4 hf-btn-touch"
               style={{ height: 36 }}
               placeholder="Search student or room..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             />
           </div>
-          <select className="form-select form-select-sm hf-filter-ctrl" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <select className="form-select form-select-sm hf-filter-ctrl hf-btn-touch" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
             <option value="">All Statuses</option>
             <option value="OVERDUE">Overdue</option>
             <option value="PENDING">Pending</option>
@@ -295,13 +295,13 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
 
       {/* Filter Bar using native CodeSpark form-select-sm controls */}
       <div className="ta-card p-3 hf-no-print">
-        <div className="d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between gap-2">
-          <div className="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-grow-1 min-w-0">
-            <div className="position-relative flex-shrink-0" style={{ width: 165 }}>
+        <div className="d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between gap-2 hf-filter-bar-inner">
+          <div className="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-grow-1 min-w-0 hf-filter-controls">
+            <div className="position-relative flex-shrink-0 hf-filter-search">
               <Search size={14} className="position-absolute top-50 translate-middle-y ms-2 text-muted" />
               <input
                 type="text"
-                className="form-control form-control-sm ps-4"
+                className="form-control form-control-sm ps-4 hf-btn-touch"
                 style={{ height: 36 }}
                 placeholder="Search ID, name…"
                 value={search}
@@ -342,7 +342,7 @@ export default function FeeManagement({ userRole = 'ADMIN', onNotify }) {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="btn btn-sm btn-ta-outline d-inline-flex align-items-center gap-1 px-3 flex-shrink-0"
+            className="btn btn-sm btn-ta-outline d-inline-flex align-items-center gap-1 px-3 flex-shrink-0 hf-filter-export"
             style={{ height: 36 }}
           >
             <Download size={14} />

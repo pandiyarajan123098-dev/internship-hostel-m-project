@@ -66,22 +66,24 @@ export default function IncomeExpenseChart({
         </span>
       </div>
 
-      <div style={{ width: '100%', height: '260px' }}>
+      <div className="hf-chart-wrap" style={{ width: '100%', height: '260px' }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={series} margin={{ top: 10, right: 10, left: 0, bottom: 4 }} barGap={4}>
+          <BarChart data={series} margin={{ top: 10, right: 6, left: -6, bottom: 4 }} barGap={4}>
             <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F2F4F7" />
             <XAxis
               dataKey="label"
-              tick={{ fill: '#667085', fontSize: 12, fontWeight: 500 }}
+              interval="preserveStartEnd"
+              minTickGap={8}
+              tick={{ fill: '#667085', fontSize: 11, fontWeight: 500 }}
               axisLine={false}
               tickLine={false}
               dy={8}
             />
             <YAxis
-              tick={{ fill: '#667085', fontSize: 12 }}
+              tick={{ fill: '#667085', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
-              width={62}
+              width={56}
               tickFormatter={(val) => formatINRCompact(val)}
             />
             <Tooltip

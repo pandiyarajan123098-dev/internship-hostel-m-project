@@ -77,12 +77,12 @@ export default function ReceiptPreviewPanel({ receipt }) {
         </div>
       )}
 
-      <div className="d-flex gap-2 mt-3 hf-no-print">
+      <div className="d-flex flex-column flex-sm-row gap-2 mt-3 hf-no-print">
         <button
           type="button"
           disabled={!receipt}
           onClick={handlePrint}
-          className="btn btn-sm btn-ta-primary flex-fill d-inline-flex align-items-center justify-content-center gap-2 py-2"
+          className="btn btn-sm btn-ta-primary flex-fill d-inline-flex align-items-center justify-content-center gap-2 py-2 hf-btn-touch"
         >
           <Printer size={14} />
           Print Receipt
@@ -91,7 +91,7 @@ export default function ReceiptPreviewPanel({ receipt }) {
           type="button"
           disabled={!receipt}
           onClick={handlePrint}
-          className="btn btn-sm btn-ta-outline flex-fill d-inline-flex align-items-center justify-content-center gap-2 py-2"
+          className="btn btn-sm btn-ta-outline flex-fill d-inline-flex align-items-center justify-content-center gap-2 py-2 hf-btn-touch"
         >
           <Download size={14} />
           Download PDF
